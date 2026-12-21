@@ -6,29 +6,25 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#bdeeff" />
+    <meta name="theme-color" content="#bce9ff" />
+    <meta
+      http-equiv="refresh"
+      content="0; url=./games/abc-learning/index.html"
+    />
     <meta
       name="description"
-      content="Phoebe Chubby menemani si kecil bermain di kolam ikan yang tenang."
+      content="Mulai petualangan belajar huruf A–Z bersama Phoebe Chubby."
     />
-    <title>Phoebe Chubby: Feeding Time!</title>
-    <link
-      rel="icon"
-      href="./assets/mascot/expressions/optimized/04_senang.webp"
-      type="image/webp"
-    />
-    <link rel="stylesheet" href="./css/style.css" />
+    <title>Phoebe Chubby: ABC Learning Adventure</title>
+    <script>
+      window.location.replace("./games/abc-learning/index.html");
+    </script>
   </head>
   <body>
-    <main id="game" aria-label="Phoebe Chubby: Feeding Time!">
-      <canvas
-        id="pond"
-        aria-label="Kolam ikan interaktif. Sentuh air untuk memberi makan, usap untuk membuat riak."
-      ></canvas>
-      <p class="sr-only" id="screen-status" aria-live="polite">
-        Kolam bermain siap.
-      </p>
-    </main>
-    <script type="module" src="./js/game.js"></script>
+    <noscript
+      ><a href="./games/abc-learning/index.html"
+        >Phoebe Chubby: ABC Learning Adventure</a
+      ></noscript
+    >
   </body>
 </html>

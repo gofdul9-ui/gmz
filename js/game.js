@@ -1,76 +1,76 @@
-import { GameAudio } from "./audio.js";
-import { Fish } from "./fish.js";
+import { Balloon } from "./balloon.js";
+import { BalloonAudio } from "./audio.js";
 import { Interaction } from "./interaction.js";
+import { pushAlongSwipe, resolveBalloonCollisions } from "./physics.js";
 import { Phoebe } from "./phoebe.js";
-import { createLayout, drawScene, isWaterPoint } from "./scene.js";
+import { drawGarden } from "./scene.js";
 
-const canvas = document.querySelector("#pond");
+const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
-const status = document.querySelector("#screen-status");
-const audio = new GameAudio();
+const screenStatus = document.querySelector("#screen-status");
+const audio = new BalloonAudio();
 const phoebe = new Phoebe();
-const fish = [];
-const foods = [];
-const ripples = [];
-const bubbles = [];
+const balloons = [];
+const particles = [];
+const wind = [];
+const butterflies = [
+  { x: 286, y: 250, speed: 11, phase: 0.6, color: "#f5a3c0" },
+  { x: 365, y: 352, speed: 8, phase: 3.1, color: "#a88ee5" },
+];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MAX_BALLOONS = 10;
+const BURST_COLORS = ["#fff1a7", "#ffb4cd", "#a8e5cf", "#b5c1ff", "#ffd18a"];
 
-let viewWidth = window.innerWidth;
-let viewHeight = window.innerHeight;
+let width = window.innerWidth;
+let height = window.innerHeight;
 let pixelRatio = 1;
 let scale = 1;
 let offsetX = 0;
 let layout;
+let nextId = 0;
 let started = false;
-let gameTime = 0;
+let time = 0;
 let lastFrame = 0;
-let ambientTimer = 0;
-let lastSwipeSfx = 0;
-let lastBubbleTrail = 0;
-let lastBubbleSfx = 0;
-let plantSway = 0;
 let moodUntil = 0;
+let lastWindSound = 0;
+let lastGroupVoice = 0;
+let lastBumpSound = 0;
+let lastMovedCount = 0;
+
+function makeLayout(worldHeight) {
+  return {
+    width: 432,
+    height: worldHeight,
+    bounds: { left: 20, right: 412, top: 68, bottom: worldHeight - 225 },
+    phoebe: { x: 88, y: worldHeight - 112 },
+  };
+}
 
 function resize() {
   const oldLayout = layout;
-  viewWidth = Math.max(1, window.innerWidth);
-  viewHeight = Math.max(1, window.innerHeight);
+  width = Math.max(1, window.innerWidth);
+  height = Math.max(1, window.innerHeight);
   pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = Math.round(viewWidth * pixelRatio);
-  canvas.height = Math.round(viewHeight * pixelRatio);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-  if (viewWidth < viewHeight) {
-    scale = viewWidth / 432;
+  if (width < height) {
+    scale = width / 432;
     offsetX = 0;
-    layout = createLayout(viewHeight / scale);
+    layout = makeLayout(height / scale);
   } else {
-    scale = Math.min(viewHeight / 768, viewWidth / 432);
-    offsetX = (viewWidth - 432 * scale) / 2;
-    layout = createLayout(768);
+    scale = Math.min(width / 432, height / 768);
+    offsetX = (width - 432 * scale) / 2;
+    layout = makeLayout(768);
   }
 
-  if (fish.length && oldLayout) {
-    const ratio = layout.water.ry / oldLayout.water.ry;
-    for (const swimmer of fish) {
-      swimmer.y = layout.water.cy + (swimmer.y - oldLayout.water.cy) * ratio;
-      swimmer.homeY =
-        layout.water.cy + (swimmer.homeY - oldLayout.water.cy) * ratio;
-    }
-    for (const item of [...foods, ...bubbles, ...ripples]) {
-      item.y = layout.water.cy + (item.y - oldLayout.water.cy) * ratio;
-      if ("targetY" in item)
-        item.targetY =
-          layout.water.cy + (item.targetY - oldLayout.water.cy) * ratio;
-    }
-  } else if (!fish.length) {
-    const { cy } = layout.water;
-    fish.push(
-      new Fish(0, 218, cy - 69, "#ff9e9d", "#ef768b", 1.0),
-      new Fish(1, 310, cy - 18, "#ffc26e", "#f3a14f", 0.91),
-      new Fish(2, 203, cy + 56, "#a68be9", "#806acb", 0.86),
-      new Fish(3, 334, cy + 72, "#72d0bd", "#4db3a7", 0.82),
-    );
+  if (oldLayout) {
+    const ratio = layout.height / oldLayout.height;
+    [...balloons, ...particles, ...wind, ...butterflies].forEach((item) => {
+      item.y *= ratio;
+      if (item.vy) item.vy *= ratio;
+    });
   }
 }
 
@@ -78,125 +78,166 @@ function stagePoint(x, y) {
   return { x: (x - offsetX) / scale, y: y / scale };
 }
 
-function clampToWater(point) {
-  const { cx, cy, rx, ry } = layout.water;
-  let dx = (point.x - cx) / rx;
-  let dy = (point.y - cy) / ry;
-  const distance = Math.hypot(dx, dy);
-  const limit = 0.88;
-  if (distance > limit) {
-    dx = (dx / distance) * limit;
-    dy = (dy / distance) * limit;
+function randomKind() {
+  const roll = Math.random();
+  if (roll < 0.03) return "star";
+  if (roll < 0.06) return "heart";
+  if (roll < 0.09) return "rainbow";
+  if (roll < 0.12) return "bubble";
+  return "plain";
+}
+
+function spawnBalloon(point, kind = randomKind()) {
+  if (balloons.length >= MAX_BALLOONS) {
+    const oldest = balloons.findIndex((balloon) => !balloon.popped);
+    balloons.splice(oldest >= 0 ? oldest : 0, 1);
   }
-  return { x: cx + dx * rx, y: cy + dy * ry };
+  const x = Math.max(
+    layout.bounds.left + 30,
+    Math.min(layout.bounds.right - 30, point.x),
+  );
+  const y = Math.max(
+    layout.bounds.top + 34,
+    Math.min(layout.bounds.bottom - 8, point.y),
+  );
+  const balloon = new Balloon(nextId++, x, y, kind);
+  balloons.push(balloon);
+  return balloon;
 }
 
-function addRipple(x, y, color = "#f5ffff", duration = 0.85) {
-  ripples.push({ x, y, age: 0, duration, color });
-  if (ripples.length > 20) ripples.shift();
-}
-
-function addBubble(x, y, size = 3, life = 2) {
-  bubbles.push({
+function addParticle(x, y, kind, color, size, vx, vy, life = 0.75) {
+  particles.push({
     x,
     y,
-    originX: x,
-    radius: size,
-    life: 0.2,
-    remaining: life,
-    duration: life,
-    speed: 18 + Math.random() * 25,
-    drift: (Math.random() - 0.5) * 16,
+    kind,
+    color,
+    size,
+    vx,
+    vy,
+    age: 0,
+    life,
+    rotation: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 4,
   });
-  if (bubbles.length > 48) bubbles.shift();
+  if (particles.length > 100) particles.shift();
 }
 
-function addFood(point) {
-  const limit = layout.bounds;
-  const target = clampToWater(point);
-  const food = {
-    x: Math.max(limit.left, Math.min(limit.right, target.x)),
-    y: Math.max(layout.water.cy - layout.water.ry + 12, target.y - 74),
-    targetY: Math.max(limit.top + 5, Math.min(limit.bottom, target.y)),
-    velocity: 0,
-    landed: false,
-    eaten: false,
-    life: 0,
-    fish: null,
-  };
-
-  if (foods.length >= 3) {
-    const removed = foods.shift();
-    removed.fish?.cancelTarget(removed);
+function popEffects(balloon) {
+  const particleKind =
+    balloon.kind === "heart"
+      ? "heart"
+      : balloon.kind === "bubble"
+        ? "bubble"
+        : "star";
+  const colors =
+    balloon.kind === "rainbow"
+      ? ["#ff8194", "#ffbd62", "#ffe681", "#86d69c", "#72c9ee", "#aa90e8"]
+      : BURST_COLORS;
+  const count = balloon.kind === "bubble" ? 10 : 13;
+  for (let i = 0; i < count; i += 1) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+    const speed = 22 + Math.random() * 48;
+    addParticle(
+      balloon.x,
+      balloon.y,
+      particleKind,
+      colors[i % colors.length],
+      3.2 + Math.random() * 4.5,
+      Math.cos(angle) * speed,
+      Math.sin(angle) * speed - 12,
+      0.62 + Math.random() * 0.34,
+    );
   }
-  foods.push(food);
-  addRipple(food.x, food.targetY, "#ffffff", 0.72);
+  const effect = {
+    plain: "pop",
+    star: "sparkle",
+    heart: "heart",
+    rainbow: "rainbow",
+    bubble: "bubble",
+  }[balloon.kind];
+  audio.playSfx("boing");
+  audio.playSfx("pop");
+  if (balloon.kind !== "plain")
+    window.setTimeout(() => audio.playSfx(effect), 120);
+  audio.playPhoebe();
+  phoebe.setMood(balloon.kind === "heart" ? "love" : "laugh");
+  phoebe.wave();
+  phoebe.lookAt(balloon.x, balloon.y, layout);
+  moodUntil = time + 1.8;
+  screenStatus.textContent =
+    balloon.kind === "plain"
+      ? "Balon meletus dengan lembut."
+      : `Balon ${balloon.kind} berkilau.`;
+}
 
-  const hungry = fish
-    .filter((swimmer) => swimmer.state === "hungry")
-    .sort(
-      (a, b) =>
-        Math.hypot(a.x - food.x, a.y - food.targetY) -
-        Math.hypot(b.x - food.x, b.y - food.targetY),
-    )[0];
-  if (hungry?.feed(food)) food.fish = hungry;
+function beginAudio() {
+  if (started) return;
+  started = true;
+  audio.unlock();
+  audio.playPhoebe({ force: true });
+  screenStatus.textContent = "Phoebe bermain bersama balon.";
 }
 
 function onTap(screenX, screenY) {
-  if (!started) {
-    started = true;
-    audio.unlock();
-    audio.playPhoebe({ force: true });
-    status.textContent = "Phoebe menemani ikan bermain di kolam.";
-  }
+  beginAudio();
   const point = stagePoint(screenX, screenY);
-  const waterPoint = clampToWater(point);
-  phoebe.lookAt(waterPoint.x, waterPoint.y, layout);
-  addFood(waterPoint);
-  audio.playSfx("splash");
-  audio.playSfx("pop");
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const balloon of balloons) {
+    if (balloon.popped) continue;
+    const distance = Math.hypot(point.x - balloon.x, point.y - balloon.y);
+    if (distance < balloon.radius + 24 && distance < nearestDistance) {
+      nearest = balloon;
+      nearestDistance = distance;
+    }
+  }
+
+  if (nearest && nearest.pop()) {
+    popEffects(nearest);
+    return;
+  }
+
+  const balloon = spawnBalloon(point);
+  audio.playSfx("appear");
+  audio.playSfx("whoosh");
   phoebe.setMood("curious");
-  moodUntil = gameTime + 1.7;
+  phoebe.lookAt(balloon.x, balloon.y, layout);
+  moodUntil = time + 1.25;
 }
 
-function onSwipe(screenX, screenY, screenDX, screenDY) {
-  if (!started) {
-    started = true;
-    audio.unlock();
-    audio.playPhoebe({ force: true });
-    status.textContent = "Riak lembut bergerak di kolam.";
-  }
-  const point = clampToWater(stagePoint(screenX, screenY));
-  phoebe.lookAt(point.x, point.y, layout);
-  const dx = screenDX / scale;
-  const dy = screenDY / scale;
-  addRipple(point.x, point.y);
-  const now = performance.now();
-  plantSway = Math.max(-11, Math.min(11, dx * 0.34 + dy * 0.07));
-  if (now - lastBubbleTrail > 54) {
-    addBubble(
-      point.x + (Math.random() - 0.5) * 7,
-      point.y,
-      2.2 + Math.random() * 2.4,
-      1.2 + Math.random(),
-    );
-    lastBubbleTrail = now;
-  }
-  fish.forEach((swimmer) => {
-    if (Math.hypot(swimmer.x - point.x, swimmer.y - point.y) < 190) {
-      swimmer.followWater(dx, dy, layout.bounds);
-    }
+function onSwipe(screenX, screenY, dx, dy) {
+  beginAudio();
+  const point = stagePoint(screenX, screenY);
+  const worldDX = dx / scale;
+  const worldDY = dy / scale;
+  pushAlongSwipe(balloons, point.x, point.y, worldDX, worldDY);
+  lastMovedCount = balloons.filter(
+    (balloon) =>
+      !balloon.popped &&
+      Math.hypot(balloon.x - point.x, balloon.y - point.y) < 160,
+  ).length;
+  wind.push({
+    x: point.x,
+    y: point.y,
+    vx: worldDX * 0.35,
+    vy: worldDY * 0.35,
+    age: 0,
+    life: 0.4 + Math.random() * 0.25,
   });
-  if (now - lastSwipeSfx > 260) {
-    audio.playSfx("ripple");
-    lastSwipeSfx = now;
-  }
-  if (now - lastBubbleSfx > 620) {
-    audio.playSfx("bubblePop");
-    lastBubbleSfx = now;
-  }
+  if (wind.length > 48) wind.shift();
   phoebe.setMood("curious");
-  moodUntil = gameTime + 1.6;
+  phoebe.lookAt(point.x, point.y, layout);
+  moodUntil = time + 1.2;
+
+  const now = performance.now();
+  if (now - lastWindSound > 310) {
+    audio.playSfx("wind");
+    lastWindSound = now;
+  }
+  if (lastMovedCount >= 4 && now - lastGroupVoice > 9500) {
+    audio.playPhoebe();
+    lastGroupVoice = now;
+  }
 }
 
 new Interaction(canvas, { onTap, onSwipe });
@@ -204,93 +245,58 @@ window.addEventListener("resize", resize, { passive: true });
 window.addEventListener("orientationchange", resize, { passive: true });
 resize();
 
+// A small, calm handful of balloons is already floating when the page opens.
+[
+  [218, layout.height * 0.39, "star"],
+  [306, layout.height * 0.32, "plain"],
+  [359, layout.height * 0.48, "plain"],
+  [250, layout.height * 0.55, "plain"],
+  [329, layout.height * 0.61, "plain"],
+].forEach(([x, y, kind]) => spawnBalloon({ x, y }, kind));
+
 function update(dt) {
-  gameTime += dt;
-  ambientTimer += dt;
-  plantSway *= Math.exp(-dt * 3.6);
-  if (ambientTimer > (reducedMotion ? 2.1 : 1.25)) {
-    ambientTimer = 0;
-    const x = layout.water.cx + (Math.random() - 0.5) * layout.water.rx * 1.35;
-    const y = layout.water.cy + (Math.random() - 0.5) * layout.water.ry * 1.25;
-    if (isWaterPoint(x, y, layout.water))
-      addBubble(x, y, 2 + Math.random() * 2.5, 2 + Math.random() * 1.6);
+  time += dt;
+  for (let i = balloons.length - 1; i >= 0; i -= 1) {
+    if (balloons[i].update(dt, time, layout.bounds)) balloons.splice(i, 1);
+  }
+  const contacts = resolveBalloonCollisions(balloons, layout.bounds);
+  if (contacts > 0 && time - lastBumpSound > 2.1) {
+    audio.playSfx("bounce");
+    lastBumpSound = time;
   }
 
-  for (const food of foods) {
-    food.life += dt;
-    if (!food.landed) {
-      food.velocity += 410 * dt;
-      food.y += food.velocity * dt;
-      if (food.y >= food.targetY) {
-        food.y = food.targetY;
-        food.landed = true;
-        food.velocity = 0;
-        addRipple(food.x, food.y, "#efffff", 0.75);
-        audio.playSfx("plop");
-        audio.playSfx("bubbles");
-        addBubble(food.x + 5, food.y - 4, 2.4, 1.1);
-      }
-    }
+  for (const particle of particles) {
+    particle.age += dt;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.vy += 42 * dt;
+    particle.vx *= Math.exp(-dt * 0.9);
+  }
+  for (const puff of wind) {
+    puff.age += dt;
+    puff.x += puff.vx * dt;
+    puff.y += puff.vy * dt;
+    puff.vx *= Math.exp(-dt * 1.7);
+    puff.vy *= Math.exp(-dt * 1.7);
+  }
+  for (const bug of butterflies) {
+    bug.x += Math.sin(time * 0.72 + bug.phase) * bug.speed * dt;
+    bug.y += Math.cos(time * 0.9 + bug.phase) * 5 * dt;
+    if (bug.x > 448) bug.x = -16;
+    if (bug.x < -18) bug.x = 446;
+  }
+  for (let i = particles.length - 1; i >= 0; i -= 1) {
+    if (particles[i].age >= particles[i].life) particles.splice(i, 1);
+  }
+  for (let i = wind.length - 1; i >= 0; i -= 1) {
+    if (wind[i].age >= wind[i].life) wind.splice(i, 1);
   }
 
-  for (const swimmer of fish) {
-    const result = swimmer.update(dt, gameTime, layout.bounds);
-    if (result === "ate") {
-      for (const food of foods) {
-        if (food.fish === swimmer) food.eaten = true;
-      }
-      for (let i = 0; i < 4; i += 1) {
-        addBubble(
-          swimmer.x + (Math.random() - 0.5) * 24,
-          swimmer.y + (Math.random() - 0.5) * 14,
-          2.2 + Math.random() * 2.8,
-          1.2 + Math.random(),
-        );
-      }
-      addRipple(swimmer.x, swimmer.y, "#ffffff", 1.0);
-      phoebe.lookAt(swimmer.x, swimmer.y, layout);
-      audio.playSfx("munch");
-      audio.playSfx("happy");
-      audio.playPhoebe({ queue: true });
-      phoebe.setMood("laugh");
-      moodUntil = gameTime + 2.7;
-      status.textContent = "Seekor ikan memakan makanannya.";
-    }
-  }
-
-  for (const bubble of bubbles) {
-    bubble.life += dt;
-    bubble.remaining -= dt;
-    bubble.y -= bubble.speed * dt;
-    bubble.x =
-      bubble.originX +
-      Math.sin(gameTime * 1.5 + bubble.originX) * bubble.drift * 0.07;
-  }
-  for (const ripple of ripples) ripple.age += dt;
-  for (let i = foods.length - 1; i >= 0; i -= 1) {
-    if (foods[i].eaten || foods[i].life > 5) {
-      if (!foods[i].eaten) foods[i].fish?.cancelTarget(foods[i]);
-      foods.splice(i, 1);
-    }
-  }
-  for (let i = bubbles.length - 1; i >= 0; i -= 1) {
-    if (bubbles[i].remaining <= 0) bubbles.splice(i, 1);
-  }
-  for (let i = ripples.length - 1; i >= 0; i -= 1) {
-    if (ripples[i].age >= ripples[i].duration) ripples.splice(i, 1);
-  }
-
-  if (gameTime > moodUntil) {
-    const activeMeal = fish.some((swimmer) => swimmer.state === "eating");
-    const anyFullFish = fish.some((swimmer) => swimmer.state === "full");
-    const hungryForAWhile =
-      !anyFullFish &&
-      started &&
-      fish.some((swimmer) => swimmer.state === "hungry") &&
-      gameTime > 6;
-    phoebe.setMood(
-      activeMeal ? "surprised" : hungryForAWhile ? "curious" : "happy",
+  if (time > moodUntil) {
+    const balloonNearby = balloons.some(
+      (balloon) => !balloon.popped && balloon.x < 265,
     );
+    phoebe.setMood(balloonNearby && time > 5 ? "curious" : "happy");
   }
   phoebe.update(dt);
 }
@@ -298,21 +304,21 @@ function update(dt) {
 function render(now) {
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   ctx.fillStyle = "#d9f2ff";
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
+  ctx.fillRect(0, 0, width, height);
   ctx.save();
   ctx.translate(offsetX, 0);
   ctx.scale(scale, scale);
-  drawScene(ctx, now, layout, fish, phoebe, bubbles, ripples, foods, plantSway);
+  drawGarden(ctx, now, layout, balloons, particles, wind, butterflies, phoebe);
   ctx.restore();
 }
 
 function frame(timestamp) {
   if (!lastFrame) lastFrame = timestamp;
   const frameDelta = Math.min((timestamp - lastFrame) / 1000, 0.04);
-  const dt = frameDelta * (reducedMotion ? 0.65 : 1);
+  const dt = frameDelta * (reducedMotion ? 0.66 : 1);
   lastFrame = timestamp;
   update(dt);
-  render(gameTime);
+  render(time);
   requestAnimationFrame(frame);
 }
 

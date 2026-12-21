@@ -1,63 +1,62 @@
-# Phoebe Chubby: Feeding Time!
+# Phoebe Chubby — Game collection
 
-Game sandbox satu layar untuk bayi sekitar usia 1 tahun. Begitu halaman dibuka, kolam, ikan, dan Phoebe langsung beranimasi—tanpa menu mulai, instruksi wajib dibaca, skor, level, timer, game over, atau tombol yang harus dipakai anak. Sentuh layar untuk menjatuhkan pelet ikan; usap untuk membuat riak, gelembung, dan menggerakkan ikan.
+Root `index.html` langsung mengalihkan ke **Phoebe Chubby: ABC Learning Adventure** (`games/abc-learning/`). Tidak ada halaman menu/Play. Navigasi aktivitas ABC dilakukan dengan swipe horizontal; layar juga bergerak ke aktivitas selanjutnya secara perlahan setelah sekitar 52 detik tanpa sentuhan.
 
-PNG ekspresi Phoebe yang disediakan pengguna dipertahankan di repository. Game menggambar versi WebP transparan 512×512 agar lebih ringan. Audio Phoebe memakai URL MP3 yang diminta pengguna sebagai fallback online; file lokal akan dicoba lebih dulu bila tersedia.
-
-## Jalankan
-
-Dari root repository:
+## Jalankan lokal
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Buka `http://localhost:8000/`. Gunakan server HTTP (bukan `file://`) agar ES Modules, gambar, dan audio lokal dapat dimuat. Musik dan efek lokal tetap berfungsi offline setelah repository tersedia. Suara Phoebe dari MP3 remote membutuhkan koneksi internet jika file lokal belum ditambahkan.
+Buka `http://localhost:8000/`. Browser harus mendukung ES Modules, Pointer Events, dan canvas tidak diperlukan untuk ABC. `file://` tidak didukung.
 
-## Struktur utama
+## Game
 
-```text
-index.html                 # Feeding Time langsung dimainkan tanpa menu
-css/style.css              # viewport penuh, tanpa scroll, touch-action
-js/game.js                 # loop, layout portrait, sandbox dan interaksi
-js/fish.js                 # perilaku lapar, mendekat, makan, kenyang
-js/phoebe.js               # ekspresi, kedipan, gerak idle
-js/interaction.js          # Pointer Events tap/swipe
-js/audio.js                # musik loop, efek, suara maskot dan fallback
-js/scene.js                # kolam, tanaman, langit, riak, makanan dan ikan
-assets/mascot/expressions/ # 12 PNG asli lampiran pengguna
-assets/mascot/expressions/optimized/ # WebP runtime
-assets/audio/background-music/ # musik lokal; Feeding Time memakai learning.wav
-assets/audio/effects/      # delapan efek air/ikan lokal
-assets/audio/phoebe/      # lokasi yang diharapkan untuk file MP3 lokal
+- **ABC Learning Adventure**: root `/` atau `games/abc-learning/index.html`. Lima aktivitas: vokal A I U E O, alfabet A–Z, pengenalan fonem, 25 suku kata, dan dua lagu berlirik original.
+- **Balloon Adventure**: `games/balloon-adventure/index.html`.
+- **Feeding Time**: `games/feeding-time/index.html`.
+- **Alphabet Adventure** (game terdahulu): `games/alphabet-adventure/index.html`.
 
-games/alphabet-adventure/ # game A–Z sebelumnya tetap dipertahankan
+Semua game tetap dalam repository; root hanya memilih ABC sebagai titik awal.
+
+## ABC Learning Adventure
+
+`games/abc-learning/js/` berisi `main.js`, `alphabet.js`, `vowels.js`, `phonics.js`, `syllables.js`, `animations.js`, `audio.js`, `phoebe.js`, dan `interaction.js`. CSS dipisah menjadi `css/style.css` dan `css/animations.css`. Data alfabet 26 huruf ada di `data/alphabet.json`.
+
+- Mulai dari vokal dengan lima balok besar; semua A–Z bisa disentuh pada grid 6×5.
+- Mode fonem menampilkan B, M, S, K dan simbol `/b/`, `/m/`, `/s/`, `/k/`; ia hanya memutar klip fonem lokal bila klip tersedia. Tidak mengganti fonem dengan nama huruf yang dapat menambahkan vokal.
+- Grid suku kata B/M/P/K/S × A/I/U/E/O memicu audio, animasi gabung, dan contoh objek.
+- Phoebe memakai ekspresi WebP lokal, idle, kedip, dan reaksi; sentuhan maskot dapat memicu suara best-effort.
+- Swipe satu jari mengubah aktivitas; sentuhan kartu memilih materi. Tidak ada skor, kuis, keyboard, scrolling, atau tombol Play.
+- Musik instrumental baru tersedia sebagai MP3 lokal looping; delapan efek nonverbal juga tersedia MP3 lokal dengan WAV sumber.
+
+### Batasan suara yang perlu diketahui
+
+**Belum ada rekaman TTS Piper lokal.** Model yang diminta pengguna dari Hugging Face tidak diunduh dari sandbox ini, jadi 0/82 klip lokal untuk vokal, nama huruf, contoh kata, dan suku kata. Runtime menggunakan Web Speech API `id-ID` pada browser/OS sebagai fallback; keberadaan voice dan kualitasnya berbeda per perangkat dan belum diuji di browser target. Audio fonem murni 0/4 agar tidak menyesatkan dengan pengucapan nama huruf. Lirik lagu original dibacakan oleh voice perangkat, bukan dinyanyikan.
+
+Audio Phoebe lokal juga belum tersedia; URL MyInstants yang pengguna berikan dipakai hanya sebagai fallback best-effort. Hak audio online belum diverifikasi. Musik dan efek game ABC adalah audio sintetis nonverbal original, bukan rekaman suara atau nyanyian.
+
+Untuk menghasilkan bank suara lokal setelah model Piper didapat secara sah, jalankan:
+
+```sh
+python3 scripts/generate-abc-tts.py --model /path/to/id_ID-news_tts-medium-q8.onnx --config /path/to/id_ID-news_tts-medium-q8.onnx.json
 ```
 
-Game menggunakan Canvas 2D ringan. Pada layar portrait, scene menyesuaikan tinggi perangkat tanpa scrolling; pada landscape, area permainan tetap berorientasi portrait. DPR canvas dibatasi untuk menjaga pemakaian memori.
+Script menghasilkan WAV lokal tetapi **tidak mengunduh model**. Dengarkan dan koreksi setiap vokal/nama/kata/suku kata sebelum rilis. Ia sengaja tidak menghasilkan klip konsonan murni. Petunjuk sumber dan status lisensi ada di `games/abc-learning/audio-sources/`.
 
-## Interaksi dan perilaku
+## Generator musik dan SFX
 
-- Satu tap pada layar selalu menghasilkan respons. Tap membuat riak dan pelet yang jatuh ke area air terdekat; anak tidak harus membidik dengan presisi.
-- Ikan lapar terdekat berenang ke pelet, membuka mulut, memakannya, lalu memunculkan gelembung dan berenang santai ketika kenyang. Setelah jeda, ikan kembali lapar. Tidak ada kondisi gagal.
-- Swipe membuat riak di sepanjang jalur, gelembung kecil, dan mendorong ikan mengikuti gerakan air.
-- Gerak idle mencakup ikan berenang, gelembung, tanaman yang bergoyang, awan/matahari bergerak, dan Phoebe yang mengambang serta berkedip.
-- `prefers-reduced-motion` mengurangi laju beberapa animasi. Sentuhan pertama membuka audio agar mematuhi kebijakan autoplay browser.
+```sh
+python3 scripts/generate-abc-music.py
+python3 scripts/generate-abc-sfx.py
+```
 
-## Audio
+Keduanya menulis WAV sumber yang sudah disertakan. File MP3 runtime dibangun lokal dari sumber WAV. Generator tidak memakai sampel eksternal.
 
-`js/audio.js` loop musik lokal `assets/audio/background-music/learning.wav` sekitar 25% volume. Delapan SFX lokal dipakai untuk splash, pop, plop, munch, bubbles, ripple, dan bubble pop. Maksimal dua SFX dimainkan bersamaan.
-
-Suara Phoebe yang diminta: `https://www.myinstants.com/media/sounds/phoebechubby.mp3`. Audio Manager mencoba `assets/audio/phoebe/phoebechubby.mp3` terlebih dahulu, lalu memakai URL tersebut bila percobaan lokal gagal. File MP3 belum dapat disimpan di repository pada implementasi ini; karena itu suara maskot membutuhkan internet sampai file legal tersedia secara lokal. Pemanggilan dibatasi cooldown dan pemutaran ikan makan dapat menunggu suara sebelumnya selesai. Bila sumber online gagal, game tetap berjalan tanpa crash.
-
-Jika MP3 lokal telah diperoleh dan izin penyimpanannya dipastikan, letakkan di `assets/audio/phoebe/phoebechubby.mp3`. Lokasi itu otomatis menjadi sumber utama.
-
-## Pemeriksaan aset dan dokumentasi
+## Validasi
 
 ```sh
 node scripts/validate-assets.mjs
 ```
 
-Validator memeriksa aset WAV, ekspresi PNG/WebP, fallback, serta menandai rekaman Phoebe lokal yang belum tersedia. Lihat [laporan audio](docs/AUDIO-MANIFEST.md), [lisensi/provenance aset](docs/ASSET-LICENSES.md), dan [panduan development](docs/DEVELOPMENT.md).
-
-> Lisensi distribusi PNG ekspresi dan audio MyInstants belum diverifikasi independen; konfirmasikan izin sebelum rilis publik. Rekaman suara hewan yang pernah direncanakan untuk Alphabet Adventure tetap belum tersedia.
+Jalankan juga `node --check` pada modul JS dan smoke test halaman dari server HTTP. Validator menghitung aset ABC, memeriksa header MP3/WAV, dan melaporkan bank TTS/fonem yang masih kosong. Atribusi dan batas lisensi tercatat di `games/abc-learning/audio-sources/SOURCES.md` dan `LICENSES.md`, serta `docs/` untuk game lain.

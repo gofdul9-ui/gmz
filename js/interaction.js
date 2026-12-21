@@ -3,11 +3,12 @@ export class Interaction {
     this.canvas = canvas;
     this.onTap = onTap;
     this.onSwipe = onSwipe;
-    this.pointer = null;
-    this.lastMove = null;
+    this.pointerId = null;
     this.startPoint = null;
-    this.swiped = false;
+    this.lastPoint = null;
     this.lastEmit = 0;
+    this.dragged = false;
+    this.swiped = false;
     canvas.addEventListener("pointerdown", (event) => this.start(event));
     canvas.addEventListener("pointermove", (event) => this.move(event));
     canvas.addEventListener("pointerup", (event) => this.end(event));
@@ -22,10 +23,10 @@ export class Interaction {
 
   start(event) {
     event.preventDefault();
-    if (this.pointer !== null) return;
-    this.pointer = event.pointerId;
-    this.lastMove = this.point(event);
-    this.startPoint = this.lastMove;
+    if (this.pointerId !== null) return;
+    this.pointerId = event.pointerId;
+    this.startPoint = this.point(event);
+    this.lastPoint = this.startPoint;
     this.lastEmit = event.timeStamp;
     this.dragged = false;
     this.swiped = false;
@@ -33,23 +34,26 @@ export class Interaction {
   }
 
   move(event) {
-    if (this.pointer !== event.pointerId || !this.lastMove) return;
+    if (this.pointerId !== event.pointerId || !this.lastPoint) return;
     event.preventDefault();
     const point = this.point(event);
-    const dx = point.x - this.lastMove.x;
-    const dy = point.y - this.lastMove.y;
+    const dx = point.x - this.lastPoint.x;
+    const dy = point.y - this.lastPoint.y;
     const distance = Math.hypot(dx, dy);
-    if (distance >= 7) this.dragged = true;
-    if (distance >= 12 || event.timeStamp - this.lastEmit > 80) {
+    if (
+      Math.hypot(point.x - this.startPoint.x, point.y - this.startPoint.y) >= 7
+    )
+      this.dragged = true;
+    if (distance >= 11 || event.timeStamp - this.lastEmit > 70) {
       this.onSwipe(point.x, point.y, dx, dy);
       this.swiped = true;
-      this.lastMove = point;
+      this.lastPoint = point;
       this.lastEmit = event.timeStamp;
     }
   }
 
   end(event) {
-    if (this.pointer !== event.pointerId) return;
+    if (this.pointerId !== event.pointerId) return;
     event.preventDefault();
     const point = this.point(event);
     if (!this.dragged && event.type === "pointerup") {
@@ -62,8 +66,8 @@ export class Interaction {
         point.y - this.startPoint.y,
       );
     }
-    this.pointer = null;
-    this.lastMove = null;
+    this.pointerId = null;
     this.startPoint = null;
+    this.lastPoint = null;
   }
 }
