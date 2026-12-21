@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#eaf8ff" />
+    <meta
+      name="description"
+      content="Petualangan huruf yang lembut dan ceria bersama Phoebicubi."
+    />
+    <title>Petualangan Huruf — Phoebicubi</title>
+    <link rel="stylesheet" href="./game.css" />
+    <link
+      rel="icon"
+      href="../../assets/mascot/phoebicubi-placeholder.svg"
+      type="image/svg+xml"
+    />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <span class="cloud cloud--one"></span
+      ><span class="cloud cloud--two"></span
+      ><span class="cloud cloud--three"></span><span class="sun"></span
+      ><span class="rainbow"></span>
+    </div>
+    <header class="topbar">
+      <a
+        class="brand"
+        href="../../index.html"
+        aria-label="Kembali ke beranda Phoebicubi"
+        ><span class="brand__mark">p</span
+        ><span><b>phoebicubi</b><small>belajar sambil bermain</small></span></a
+      >
+      <div class="topbar__actions">
+        <div class="progress-pill" aria-label="Progres belajar">
+          <span>✨</span><span id="progress-count">0 / 26 huruf</span>
+        </div>
+        <button
+          class="sound-toggle"
+          id="sound-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Matikan suara"
+        >
+          🔊
+        </button>
+      </div>
+    </header>
+    <main class="app-shell">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">PETUALANGAN HARI INI</p>
+          <h1>Yuk, kenalan dengan<br /><span>huruf-huruf!</span></h1>
+        </div>
+        <div class="mascot-wrap" id="mascot" data-mood="happy">
+          <span class="mascot__bubble">Hai, teman!</span
+          ><img class="mascot__art" alt="Phoebicubi, teman belajar" /><span
+            class="mascot__sparkle"
+            >✦</span
+          >
+        </div>
+      </section>
+      <nav class="mode-tabs" aria-label="Pilih permainan">
+        <button
+          class="mode-tab is-active"
+          type="button"
+          data-mode="learn"
+          aria-pressed="true"
+        >
+          <span>📖</span><b>Belajar Huruf</b>
+        </button>
+        <button
+          class="mode-tab"
+          type="button"
+          data-mode="find-letter"
+          aria-pressed="false"
+        >
+          <span>🔎</span><b>Cari Huruf</b>
+        </button>
+        <button
+          class="mode-tab"
+          type="button"
+          data-mode="find-picture"
+          aria-pressed="false"
+        >
+          <span>🧩</span><b>Cari Gambar</b>
+        </button>
+      </nav>
+      <section class="play-area" aria-live="polite">
+        <div class="learning-stage">
+          <div class="stage-copy">
+            <span class="stage-kicker" id="stage-kicker"
+              >HURUF KITA HARI INI</span
+            >
+            <p id="prompt">Sentuh hurufnya, ya!</p>
+          </div>
+          <div class="learning-card" id="learning-card">
+            <button
+              class="letter-display"
+              id="letter"
+              type="button"
+              aria-label="Dengarkan huruf"
+            >
+              A
+            </button>
+            <div class="object-wrap">
+              <button
+                class="object-display"
+                id="picture"
+                type="button"
+                aria-label="Apel"
+              >
+                🍎</button
+              ><span class="object-label" id="word">Apel</span>
+            </div>
+            <span class="card-sparkle sparkle-a" aria-hidden="true">✦</span
+            ><span class="card-sparkle sparkle-b" aria-hidden="true">✧</span>
+          </div>
+          <div class="stage-footer">
+            <button
+              class="round-control"
+              type="button"
+              data-action="previous"
+              aria-label="Huruf sebelumnya"
+            >
+              ←
+            </button>
+            <div
+              class="stage-position"
+              id="stage-position"
+              aria-label="Posisi huruf"
+            >
+              01 / 26
+            </div>
+            <button
+              class="round-control round-control--next"
+              type="button"
+              data-action="next"
+              aria-label="Huruf berikutnya"
+            >
+              →
+            </button>
+          </div>
+        </div>
+        <div class="letter-board-wrap">
+          <div class="board-heading">
+            <div>
+              <span class="board-dot"></span><b>Jelajahi semua huruf</b>
+            </div>
+            <span class="swipe-hint">Pilih huruf favoritmu</span>
+          </div>
+          <div
+            class="letter-board"
+            id="letter-board"
+            aria-label="Pilih huruf"
+          ></div>
+        </div>
+        <div class="message" id="message" role="status" aria-live="polite">
+          Sentuh huruf atau gambar untuk memulai ✨
+        </div>
+      </section>
+      <footer class="footer-note">
+        <span>🌱</span> Belajar pelan-pelan, setiap huruf adalah petualangan!
+      </footer>
+    </main>
+    <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+    <div
+      class="sr-only"
+      id="audio-status"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
