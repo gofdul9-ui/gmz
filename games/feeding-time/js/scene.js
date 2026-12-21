@@ -10,7 +10,7 @@ export function createLayout(height) {
       top: water.cy - water.ry + 28,
       bottom: water.cy + water.ry - 26,
     },
-    phoebe: { x: 112, y: height * 0.79 },
+    phoebe: { x: 132, y: height * 0.79 },
   };
 }
 
@@ -222,6 +222,7 @@ export function drawScene(
   cloud(ctx, 248 + Math.sin(now * 0.08 + 2) * 11, layout.height * 0.2, 0.59);
   drawGround(ctx, layout, now);
   drawWater(ctx, layout, now);
+  phoebe.draw(ctx, now, layout);
 
   ctx.save();
   const { cx, cy, rx, ry } = layout.water;
@@ -357,5 +358,4 @@ export function drawScene(
     ctx.arc(x, y, 2.2 + (i % 2), 0, Math.PI * 2);
     ctx.fill();
   }
-  phoebe.draw(ctx, now, layout);
 }

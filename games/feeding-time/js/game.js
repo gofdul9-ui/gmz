@@ -7,10 +7,14 @@ import { createLayout, drawScene, isWaterPoint } from "./scene.js";
 const canvas = document.querySelector("#pond");
 const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 const status = document.querySelector("#screen-status");
+const questProgress = document.querySelector("#quest-progress");
+const questGoal = document.querySelector("#quest-goal");
+const soundToggle = document.querySelector("[data-game-sound]");
 const audio = new GameAudio();
 const phoebe = new Phoebe();
 const fish = [];
 const foods = [];
+const fedFishThisRound = new Set();
 const ripples = [];
 const bubbles = [];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,7 +35,6 @@ let lastBubbleSfx = 0;
 let plantSway = 0;
 let moodUntil = 0;
 let snacksDropped = 0;
-let mealsFed = 0;
 
 function resize() {
   const oldLayout = layout;
@@ -146,7 +149,17 @@ function addFood(point) {
   if (hungry?.feed(food)) food.fish = hungry;
 }
 
+function updateQuestProgress() {
+  if (!questProgress) return;
+  questProgress.textContent = `${fedFishThisRound.size} / ${fish.length} ikan`;
+  questProgress.setAttribute(
+    "aria-label",
+    `${fedFishThisRound.size} dari ${fish.length} ikan sudah makan`,
+  );
+}
+
 function onTap(screenX, screenY) {
+  if (questGoal) questGoal.textContent = "Beri makan semua ikan";
   if (!started) {
     started = true;
     audio.unlock();
@@ -158,15 +171,30 @@ function onTap(screenX, screenY) {
   phoebe.lookAt(waterPoint.x, waterPoint.y, layout);
   addFood(waterPoint);
   const latestFood = foods[foods.length - 1];
-  audio.playSfx("splash");
-  audio.playSfx(latestFood?.special ? "happy" : "pop");
-  phoebe.setMood(latestFood?.special ? "surprised" : "curious");
-  if (latestFood?.special)
-    status.textContent = "Camilan bintang spesial! Ikan pasti suka.";
+  audio.playSfx(latestFood?.special ? "happy" : "splash");
+  audio.playSfx(latestFood?.special ? "bubblePop" : "pop");
+  if (latestFood?.special) {
+    if (questGoal) questGoal.textContent = "Camilan bintang spesial!";
+    phoebe.surprise();
+    addRipple(waterPoint.x, waterPoint.y, "#fff4ae", 1.25);
+    for (let i = 0; i < 6; i += 1) {
+      const angle = (Math.PI * 2 * i) / 6;
+      addBubble(
+        waterPoint.x + Math.cos(angle) * 20,
+        waterPoint.y + Math.sin(angle) * 12,
+        3 + (i % 2),
+        1.6,
+      );
+    }
+    status.textContent = "Camilan bintang! Phoebe kaget senang.";
+  } else {
+    phoebe.setMood("curious");
+  }
   moodUntil = gameTime + 1.7;
 }
 
 function onSwipe(screenX, screenY, screenDX, screenDY) {
+  if (questGoal) questGoal.textContent = "Beri makan semua ikan";
   if (!started) {
     started = true;
     audio.unlock();
@@ -206,10 +234,27 @@ function onSwipe(screenX, screenY, screenDX, screenDY) {
   moodUntil = gameTime + 1.6;
 }
 
+if (soundToggle) {
+  soundToggle.addEventListener("click", () => {
+    if (!started) {
+      started = true;
+      audio.unlock();
+    }
+    const muted = audio.toggleMute();
+    soundToggle.textContent = muted ? "🔇" : "🔊";
+    soundToggle.setAttribute(
+      "aria-label",
+      muted ? "Nyalakan suara" : "Matikan suara",
+    );
+    status.textContent = muted ? "Suara dimatikan." : "Suara dinyalakan.";
+  });
+}
+
 new Interaction(canvas, { onTap, onSwipe });
 window.addEventListener("resize", resize, { passive: true });
 window.addEventListener("orientationchange", resize, { passive: true });
 resize();
+updateQuestProgress();
 
 function update(dt) {
   gameTime += dt;
@@ -249,7 +294,11 @@ function update(dt) {
       for (const food of foods) {
         if (food.fish === swimmer) food.eaten = true;
       }
-      mealsFed += 1;
+      if (!fedFishThisRound.has(swimmer.id))
+        fedFishThisRound.add(swimmer.id);
+      const roundComplete = fedFishThisRound.size >= fish.length;
+      if (roundComplete) fedFishThisRound.clear();
+      updateQuestProgress();
       for (let i = 0; i < 4; i += 1) {
         addBubble(
           swimmer.x + (Math.random() - 0.5) * 24,
@@ -263,15 +312,24 @@ function update(dt) {
       audio.playSfx("munch");
       audio.playSfx("happy");
       audio.playPhoebe({ queue: true });
-      if (servedFood?.special || mealsFed % 3 === 0) {
+      if (!roundComplete && questGoal)
+        questGoal.textContent = "Beri makan semua ikan";
+      if (roundComplete) {
+        if (questGoal) questGoal.textContent = "Semua ikan kenyang!";
         phoebe.celebrate();
         fish.forEach((friend) => friend.celebrate());
+        addRipple(swimmer.x, swimmer.y, "#fff2ad", 1.25);
         moodUntil = gameTime + 3.8;
-        status.textContent = "Phoebe dan teman-teman ikan merayakan camilan!";
+        status.textContent = "Semua ikan sudah makan! Phoebe kaget senang merayakannya.";
+      } else if (servedFood?.special) {
+        phoebe.celebrate();
+        swimmer.celebrate();
+        moodUntil = gameTime + 3.2;
+        status.textContent = "Camilan bintang! Phoebe dan ikan merayakannya.";
       } else {
-        phoebe.setMood("laugh");
+        phoebe.surprise();
         moodUntil = gameTime + 2.7;
-        status.textContent = "Seekor ikan memakan makanannya.";
+        status.textContent = `${fedFishThisRound.size} dari ${fish.length} ikan sudah makan.`;
       }
     }
   }

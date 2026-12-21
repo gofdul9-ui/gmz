@@ -1,41 +1,101 @@
-.game-nav {
+.game-hud {
   position: fixed;
   z-index: 20;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  display: flex;
-  gap: 10px;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+  font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+}
+.game-hud__button,
+.game-hud__actions {
   pointer-events: auto;
 }
-.game-nav__button {
+.game-hud__button {
   display: grid;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   place-items: center;
-  border: 2px solid #ffffffd9;
-  border-radius: 18px;
-  color: #5e6588;
-  background: #fffaf0e8;
-  box-shadow: 0 6px 18px #435b7626, inset 0 2px 0 #fff;
-  font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
-  font-size: 27px;
-  font-weight: 900;
-  line-height: 1;
+  border: 2px solid #ffffffeb;
+  border-radius: 16px;
+  color: #53617d;
+  background: #fffdf2ee;
+  box-shadow: 0 5px 16px #3b567526, inset 0 2px 0 #fff;
+  font: 900 25px/1 ui-rounded, "Trebuchet MS", system-ui, sans-serif;
   text-decoration: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.game-nav__button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 22px #435b7633, inset 0 2px 0 #fff;
+.game-hud__button:hover { transform: translateY(-2px); }
+.game-hud__button:active { transform: scale(.93); }
+.game-hud__button:focus-visible { outline: 3px solid #826ad2; outline-offset: 3px; }
+.game-hud__actions { display: flex; gap: 6px; }
+.game-hud__mission {
+  min-width: 0;
+  justify-self: center;
+  width: min(100%, 310px);
+  padding: 7px 13px 8px;
+  border: 1px solid #ffffffef;
+  border-radius: 18px;
+  background: #fffdf2e8;
+  box-shadow: 0 5px 16px #3b56751c, inset 0 2px 0 #fff;
+  text-align: center;
+  color: #4a5473;
+  line-height: 1.15;
 }
-.game-nav__button:active { transform: scale(.93); }
-.game-nav__button:focus-visible { outline: 3px solid #8a72d7; outline-offset: 3px; }
+.game-hud__title {
+  display: block;
+  overflow: hidden;
+  color: #8c80b5;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .11em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.game-hud__goal {
+  display: block;
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-hud__progress {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 9px 2px;
+  border-radius: 999px;
+  color: #7259a5;
+  background: #f1eaff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+@media (max-width: 390px) {
+  .game-hud { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 6px; }
+  .game-hud__button { width: 42px; height: 42px; border-radius: 14px; font-size: 23px; }
+  .game-hud__actions { gap: 5px; }
+  .game-hud__mission { padding: 6px 8px 7px; border-radius: 15px; }
+  .game-hud__title { font-size: 8px; }
+  .game-hud__goal { font-size: 11px; }
+}
 @media (max-height: 520px) {
-  .game-nav { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); gap: 7px; }
-  .game-nav__button { width: 42px; height: 42px; border-radius: 15px; font-size: 23px; }
+  .game-hud { top: max(7px, env(safe-area-inset-top)); }
+  .game-hud__button { width: 40px; height: 40px; border-radius: 13px; font-size: 22px; }
+  .game-hud__mission { padding: 5px 10px; }
+  .game-hud__title { font-size: 8px; }
+  .game-hud__goal { margin-top: 2px; }
+  .game-hud__progress { margin-top: 2px; padding-block: 2px 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .game-nav__button { transition: none; }
+  .game-hud__button { transition: none; }
 }

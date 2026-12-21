@@ -14,14 +14,16 @@ Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka d
 - `games/balloon-adventure/js/game.js`: loop animasi Canvas, sentuhan/usapan, balon dan momen Phoebe ikut terbang.
 - `js/phoebe.js`: ekspresi, lambaian, animasi naik/melayang/jatuh dan mendarat.
 - `js/balloon.js`, `js/interaction.js`, `js/scene.js`: objek balon, input ramah sentuhan, dan gambar taman.
-- Phoebe bergabung setelah beberapa balon disentuh atau ketika balon didorong bersama-sama; kemunculan di udara dilanjutkan jatuh yang aman ke taman, ekspresi kesal, lalu tertawa. Tidak ada skor, penalti, atau game-over.
+- Phoebe ikut misi mengumpulkan balon bintang; progres tampil pada HUD. Saat misi selesai, Phoebe terbang dan merayakan. Ekspresi kaget, gerak membesar, halo bintang, dan efek audio lokal menandai momen penting.
+- Tantangan naik bertahap tanpa hitung mundur, penalti, atau game-over.
 
 ## Feeding Time
 
 - `games/feeding-time/js/game.js`: loop kolam, input sentuh, camilan, ikan dan reaksi Phoebe.
 - `js/fish.js`, `js/phoebe.js`, `js/scene.js`: perilaku ikan, animasi ekspresi, dan gambar kolam.
 - Setiap beberapa camilan, satu camilan bintang memantik reaksi kejutan; saat dimakan, Phoebe dan ikan ikut merayakan.
-- Interaksi utama berupa sentuhan pada air; game tidak mensyaratkan keyboard, drag presisi, kuis, skor atau game-over.
+- HUD menampilkan progres memberi makan semua ikan. Camilan bintang memberi reaksi kaget; satu putaran lengkap membuat Phoebe dan ikan bergoyang merayakan.
+- Interaksi utama berupa sentuhan pada air; game tidak mensyaratkan keyboard, drag presisi, kuis, skor, hitung mundur, atau game-over.
 
 ## Audio dan lisensi
 

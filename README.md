@@ -4,8 +4,10 @@ Situs ini adalah aplikasi web statis: halaman depan hanya menampilkan **Balloon 
 
 ## Permainan
 
-- **Balloon Adventure** — `games/balloon-adventure/index.html`. Sentuh atau usap balon; setelah beberapa balon, Phoebe ikut terbang, lalu mendarat dengan reaksi lucu. Tanpa skor, batas waktu, penalti, atau game-over.
-- **Feeding Time** — `games/feeding-time/index.html`. Sentuh air untuk menjatuhkan camilan, saksikan ikan mendekat dan makan, lalu nikmati camilan bintang serta perayaan Phoebe. Tanpa skor, batas waktu, penalti, atau game-over.
+- **Balloon Adventure** — `games/balloon-adventure/index.html`. Misi bintang bertahap: sentuh balon bintang untuk mengajak Phoebe terbang dan merayakan kemajuan.
+- **Feeding Time** — `games/feeding-time/index.html`. Beri camilan kepada semua ikan; camilan bintang dan putaran lengkap memicu reaksi kejutan serta perayaan Phoebe.
+
+Keduanya punya musik latar, efek suara, kontrol suara, dan HUD misi yang ringkas. Tantangan tidak memakai hitung mundur, penalti, atau game-over.
 
 Kedua permainan dapat dibuka langsung dari tautannya dan memiliki tombol **kembali** serta **beranda** di pojok kanan atas. Phoebe menggunakan ekspresi WebP yang disediakan pengguna. Musik dan efek lokal adalah audio sintetis nonverbal. Audio Phoebe eksternal masih best-effort dan hak pemutaran/distribusinya belum diverifikasi; permainan tetap berjalan tanpa audio.
 

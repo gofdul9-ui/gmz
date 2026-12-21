@@ -14,5 +14,5 @@ Musik latar: `assets/audio/background-music/learning.wav`. Delapan efek nonverba
 
 - Efek dan musik lokal dibuat secara sintetis, bukan rekaman suara alami atau nyanyian.
 - Berkas suara Phoebe lokal belum tersedia. Kedua game mencoba URL MyInstants secara best-effort; koneksi/jika sumber tidak tersedia, game tetap dapat dimainkan tanpa suara Phoebe. Hak pemutaran dan distribusi media eksternal belum diverifikasi.
-- Seluruh audio dapat dibatasi kebijakan autoplay browser; interaksi pengguna mungkin diperlukan.
+- Musik dan efek memiliki kontrol suara pada HUD. Musik baru mulai setelah interaksi pertama agar sesuai kebijakan autoplay browser.
 - Audio lain yang pernah terkait dengan game yang sudah dihapus tidak termasuk dalam inventaris runtime yang didukung.

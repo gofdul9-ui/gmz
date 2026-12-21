@@ -32,10 +32,16 @@ export class Phoebe {
     this.waving = 0;
     this.time = 0;
     this.ridePose = null;
+    this.surpriseTime = 0;
   }
 
   setMood(mood) {
     if (mood in EXPRESSION_FILES) this.mood = mood;
+  }
+
+  surprise() {
+    this.surpriseTime = 1.15;
+    this.setMood("surprised");
   }
 
   lookAt(x, y, layout) {
@@ -58,6 +64,7 @@ export class Phoebe {
 
   update(dt) {
     this.time += dt;
+    this.surpriseTime = Math.max(0, this.surpriseTime - dt);
     this.blinkTimer -= dt;
     if (this.blinkTimer <= 0 && this.blinking <= 0) {
       this.blinking = 0.16;
@@ -83,6 +90,7 @@ export class Phoebe {
     const bob = this.ridePose
       ? Math.sin(now * (this.ridePose.phase === "fall" ? 8 : 2.4)) * 3
       : Math.sin(now * 1.1) * 2.7;
+    const surprised = this.surpriseTime > 0;
     const wave =
       this.waving > 0 ? Math.sin((1.25 - this.waving) * 12) * 0.035 : 0;
     const rideTilt = this.ridePose
@@ -93,11 +101,35 @@ export class Phoebe {
       this.lookX * 0.022 +
       this.lookY * 0.006 +
       wave +
-      rideTilt;
+      rideTilt +
+      (surprised ? Math.sin(now * 10) * 0.03 : 0);
+    const emphasis = surprised
+      ? 1 + Math.sin(this.surpriseTime * 15) * 0.065
+      : 1;
     ctx.save();
     ctx.translate(x, y + bob);
+    if (surprised) {
+      const pulse = 1.08 + (1.15 - this.surpriseTime) * 0.45;
+      ctx.globalAlpha = this.surpriseTime / 1.15;
+      ctx.strokeStyle = "#fff4ad";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -14, 121 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.rotate(tilt);
-    ctx.drawImage(image, -110, -122, 220, 244);
+    ctx.scale(emphasis, emphasis);
+    ctx.drawImage(image, -136, -150, 272, 300);
+    if (surprised) {
+      ctx.font = "bold 30px ui-rounded, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff5b8";
+      ctx.strokeStyle = "#ee9f7f";
+      ctx.lineWidth = 4;
+      ctx.strokeText("!", 103, -113);
+      ctx.fillText("!", 103, -113);
+    }
     ctx.restore();
   }
 }

@@ -21,24 +21,33 @@
     <link rel="stylesheet" href="../../css/game-nav.css" />
   </head>
   <body>
-    <nav class="game-nav" aria-label="Navigasi permainan">
+    <header class="game-hud" aria-label="Misi dan navigasi permainan">
       <a
-        class="game-nav__button"
+        class="game-hud__button"
         data-game-back
         href="../../index.html"
-        aria-label="Kembali"
-      >
-        ←
-      </a>
-      <a
-        class="game-nav__button"
-        data-game-home
-        href="../../index.html"
-        aria-label="Beranda, pilih permainan"
-      >
-        ⌂
-      </a>
-    </nav>
+        aria-label="Kembali ke pilihan permainan"
+      >←</a>
+      <div class="game-hud__mission" aria-live="polite">
+        <span class="game-hud__title">Feeding Time</span>
+        <strong class="game-hud__goal" id="quest-goal">Beri makan semua ikan</strong>
+        <span class="game-hud__progress" id="quest-progress">0 / 4 ikan</span>
+      </div>
+      <div class="game-hud__actions">
+        <button
+          class="game-hud__button"
+          data-game-sound
+          type="button"
+          aria-label="Matikan suara"
+        >🔊</button>
+        <a
+          class="game-hud__button"
+          data-game-home
+          href="../../index.html"
+          aria-label="Beranda, pilih permainan"
+        >⌂</a>
+      </div>
+    </header>
     <main id="game" aria-label="Phoebe Chubby: Feeding Time!">
       <canvas
         id="pond"
