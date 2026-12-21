@@ -67,6 +67,42 @@ const registeredAnimals = new Set(Object.keys(manifest.animals ?? {}));
 const missingAnimals = requiredAnimals.filter(
   (animal) => !registeredAnimals.has(animal),
 );
+const expressionNames = [
+  "01_marah",
+  "02_sedih",
+  "03_terharu",
+  "04_senang",
+  "05_terkejut",
+  "06_malu",
+  "07_bingung",
+  "08_ngantuk",
+  "09_usil",
+  "10_jatuh_cinta",
+  "11_tertawa",
+  "12_pusing",
+];
+for (const name of expressionNames) {
+  for (const [folder, extension, kind] of [
+    ["", "png", "PNG"],
+    ["optimized/", "webp", "WebP"],
+  ]) {
+    const relative = `assets/mascot/expressions/${folder}${name}.${extension}`;
+    const target = path.join(root, relative);
+    try {
+      const data = await readFile(target);
+      const valid =
+        kind === "PNG"
+          ? data.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))
+          : data.toString("ascii", 0, 4) === "RIFF" &&
+            data.toString("ascii", 8, 12) === "WEBP";
+      if (!valid) errors.push(`Invalid ${kind} image: ${relative}`);
+      else found += 1;
+    } catch {
+      missing += 1;
+      console.log(`MISSING ${relative}`);
+    }
+  }
+}
 const mascot = path.join(root, "assets/mascot/phoebicubi-placeholder.svg");
 try {
   await access(mascot);

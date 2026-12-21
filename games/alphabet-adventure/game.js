@@ -9,7 +9,14 @@ import { confetti } from "./components/animation.js";
 const $ = (selector) => document.querySelector(selector);
 const audio = new AudioManager(GAME_CONFIG.audioManifest, GAME_CONFIG.audio);
 const progress = new Progress(GAME_CONFIG.progressKey);
-const mascot = new Mascot($("#mascot"), GAME_CONFIG.mascotAsset.href);
+const mascot = new Mascot(
+  $("#mascot"),
+  GAME_CONFIG.mascotExpressions,
+  GAME_CONFIG.mascotFallback.href,
+);
+
+const mascotAudioLink = document.querySelector("#mascot-audio");
+if (mascotAudioLink) mascotAudioLink.href = GAME_CONFIG.mascotAudioPage;
 let alphabet;
 let mode = "learn";
 let challenge = null;

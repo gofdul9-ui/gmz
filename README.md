@@ -2,7 +2,7 @@
 
 Fondasi modular permainan edukasi huruf A–Z untuk anak usia dini, berbahasa Indonesia. Game menyediakan tiga kegiatan tanpa timer, hukuman, keyboard, atau drag-and-drop: **Belajar Huruf**, **Cari Huruf**, dan **Cari Gambar**. Progres huruf disimpan di `localStorage` pada perangkat pemain.
 
-> **Status aset yang jujur:** inspeksi checkout awal menemukan hanya `README.md`; tidak ada game Phoebicubi, mascot resmi, audio, atau gambar sebelumnya. Ilustrasi kubus Phoebicubi di `assets/mascot/phoebicubi-placeholder.svg` adalah ilustrasi sementara baru yang dibuat untuk fondasi ini—bukan aset resmi yang diberikan pemilik brand. Audio hewan natural dan voice-over maskot belum tersedia. Tidak ada audio yang diunduh dari situs pihak ketiga atau dipalsukan sebagai rekaman hewan/manusia.
+> **Status aset:** 12 gambar ekspresi Phoebicubi yang diberikan pengguna kini disimpan di `assets/mascot/expressions/` beserta varian WebP teroptimasi yang dipakai game. Lisensi/provenance gambar mengikuti konfirmasi pemilik. Ilustrasi kubus sementara sebelumnya tetap menjadi fallback. Tautan audio MyInstants yang diberikan pengguna tersedia sebagai tombol eksternal; tombol membuka halaman tersebut di tab baru. Audio tidak disematkan sebagai file atau stream dalam game karena tautan yang diberikan adalah halaman, bukan URL berkas audio langsung. Rekaman suara hewan dan voice-over lokal lain belum tersedia.
 
 ## Jalankan game
 
@@ -12,7 +12,7 @@ ES Modules dan pemuatan data JSON membutuhkan HTTP lokal. Dari root repository:
 python3 -m http.server 8000
 ```
 
-Buka `http://localhost:8000/` atau langsung `/games/alphabet-adventure/`. Alternatifnya gunakan ekstensi Live Server pada editor. Untuk pemakaian offline, simpan/checkout seluruh repository dan jalankan server lokal—tidak dibutuhkan koneksi internet ketika game dimainkan. Membuka `index.html` langsung sebagai `file://` tidak didukung oleh browser yang membatasi `fetch()` modul.
+Buka `http://localhost:8000/` atau langsung `/games/alphabet-adventure/`. Alternatifnya gunakan ekstensi Live Server pada editor. Game inti serta musik/SFX lokal dapat berjalan offline setelah repository tersedia dan server lokal dijalankan; tombol MyInstants opsional memerlukan internet. Membuka `index.html` langsung sebagai `file://` tidak didukung oleh browser yang membatasi `fetch()` modul.
 
 ## Struktur proyek
 
@@ -20,7 +20,10 @@ Buka `http://localhost:8000/` atau langsung `/games/alphabet-adventure/`. Altern
 index.html, home.css                  # katalog/beranda proyek
 README.md
 assets/
-  mascot/phoebicubi-placeholder.svg   # ilustrasi sementara buatan proyek
+  mascot/
+    expressions/                       # 12 PNG asli dari lampiran pengguna
+    expressions/optimized/*.webp        # varian runtime transparan 512px
+    phoebicubi-placeholder.svg         # fallback bila ekspresi gagal dimuat
   audio/
     background-music/*.wav            # empat motif musik lokal buatan proyek
     sound-effects/{interaction,success,failure,transition}/*.wav
@@ -37,8 +40,7 @@ scripts/validate-assets.mjs
 
 ## Menambahkan aset
 
-- **Maskot:** ganti ilustrasi sementara dengan aset brand resmi yang telah disetujui; sesuaikan `mascotAsset` di `games/alphabet-adventure/config.js`. PNG/SVG lokal dapat digunakan. Pertahankan hak aksesibilitas dan kompres ukuran gambar.
-- **Ekspresi Phoebicubi:** simpan ekspresi resmi berlisensi di `assets/mascot/<nama-ekspresi>/`, dokumentasikan sumber/lisensi, lalu perluas `components/mascot.js` agar memilih ekspresi berdasarkan mood. Saat ini kode memberi reaksi dengan animasi sederhana; tidak ada set ekspresi resmi.
+- **Ekspresi Phoebicubi:** 12 ekspresi sudah dipetakan di `games/alphabet-adventure/components/mascot.js`; PNG sumber disimpan tanpa perubahan dan game memakai WebP transparan 512×512 agar lebih ringan. Mood permainan memilih senang, bingung, tertawa, dan ekspresi lain. Bila varian tidak dapat dimuat, maskot SVG fallback digunakan.
 - **Musik latar:** tambahkan file lokal yang legal ke `assets/audio/background-music/`, lalu daftarkan nama dan path relatif di `data/audio-manifest.json`. Panggil `audio.playMusic('nama')`. Gunakan loop yang halus dan loudness yang lembut.
 - **Sound effect:** tempatkan file di kategori `assets/audio/sound-effects/` yang sesuai, daftarkan di objek `soundEffects`, lalu panggil `audio.playSFX('nama')`. Audio manager tidak memerlukan perubahan untuk nama SFX baru.
 - **Suara hewan baru:** simpan rekaman asli yang izin penggunaannya jelas di `assets/audio/animals/<id>/<id>.mp3` (atau `.wav`); buat direktori khusus bila belum ada. Tambahkan entri `"<id>": "../../../assets/audio/animals/<id>/<id>.mp3"` ke objek `animals` pada manifest. Field `animal` pada huruf di `data/alphabet.json` memakai ID yang sama. Audio manager mengambil entri manifest, jadi tidak perlu mengubah kodenya. Catat sumber, pemilik, lisensi, durasi, dan atribusi di `docs/AUDIO-MANIFEST.md` serta `docs/ASSET-LICENSES.md`. Jangan daftarkan audio sebelum filenya benar-benar tersedia dan sah.
@@ -47,7 +49,7 @@ scripts/validate-assets.mjs
 
 ## Audio dan aset
 
-Aplikasi runtime hanya mereferensikan berkas lokal; tidak ada URL audio/CDN wajib dan stylesheet tidak memuat font daring. Enam efek dan empat musik yang tersedia adalah **audio sintetis orisinal sederhana** yang dibuat lokal untuk fondasi interaksi ini, bukan rekaman komersial atau rekaman natural. Format WAV dipilih agar dapat diputar langsung oleh browser tanpa codec tambahan. Audio mulai setelah interaksi pertama, mempunyai kontrol volume kanal di AudioManager, dan musik direndahkan saat voice/hewan prioritas lebih tinggi diputar. Karena rekaman hewan serta voice-over belum ada, pemanggilan aset tersebut kembali dengan aman dan game tetap berjalan.
+Musik dan efek game yang tersedia tetap berupa berkas WAV lokal; keenam efek dan empat musik adalah **audio sintetis orisinal sederhana**, bukan rekaman hewan atau suara maskot. Game menyediakan tombol **Suara Phoebicubi** yang membuka halaman MyInstants pilihan pengguna di tab baru. Tombol tersebut membutuhkan koneksi internet dan pemutaran terjadi pada halaman MyInstants, bukan melalui AudioManager atau pemutar audio internal game. Belum ada direct URL berkas audio yang diverifikasi, sehingga audio tidak di-hotlink sebagai sumber `<audio>` dan tidak didaftarkan sebagai voice-over. Aset hewan serta voice-over lokal lain tetap belum tersedia. Musik lokal mulai setelah interaksi pertama, mempunyai kontrol volume kanal di AudioManager, dan direndahkan saat voice/hewan prioritas lebih tinggi dimainkan.
 
 Lihat [laporan audio](docs/AUDIO-MANIFEST.md), [lisensi aset](docs/ASSET-LICENSES.md), dan [panduan development](docs/DEVELOPMENT.md). Periksa berkas lokal dengan:
 
