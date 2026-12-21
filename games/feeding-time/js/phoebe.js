@@ -19,6 +19,7 @@ export class Phoebe {
     this.blinkIn = 3.5;
     this.blinkTime = 0;
     this.cheerTime = 0;
+    this.surpriseTime = 0;
     for (const [mood, file] of Object.entries(EXPRESSION_FILES)) {
       const image = new Image();
       image.src = new URL(
@@ -38,8 +39,14 @@ export class Phoebe {
     if (mood in EXPRESSION_FILES) this.mood = mood;
   }
 
+  surprise() {
+    this.surpriseTime = 1.15;
+    this.setMood("surprised");
+  }
+
   celebrate() {
     this.cheerTime = 1.8;
+    this.surpriseTime = Math.max(this.surpriseTime, 0.6);
     this.setMood("love");
   }
 
@@ -51,6 +58,7 @@ export class Phoebe {
   update(dt) {
     this.time += dt;
     this.cheerTime = Math.max(0, this.cheerTime - dt);
+    this.surpriseTime = Math.max(0, this.surpriseTime - dt);
     this.blinkIn -= dt;
     if (this.blinkIn <= 0 && this.blinkTime === 0) {
       this.blinkTime = 0.16;
@@ -59,7 +67,7 @@ export class Phoebe {
     if (this.blinkTime > 0) this.blinkTime = Math.max(0, this.blinkTime - dt);
   }
 
-  draw(ctx, now) {
+  draw(ctx, now, layout) {
     let image = this.images.get(this.mood);
     if (this.blinkTime > 0 && this.mood === "happy")
       image = this.images.get("laugh");
@@ -68,18 +76,45 @@ export class Phoebe {
 
     const { x, y } = layout.phoebe;
     const cheering = this.cheerTime > 0;
-    const bob = Math.sin(now * (cheering ? 8 : 1.25)) * (cheering ? 8 : 2.3);
+    const surprised = this.surpriseTime > 0;
+    const bobRate = cheering ? 8 : surprised ? 11 : 1.25;
+    const bobHeight = cheering ? 8 : surprised ? 11 : 2.3;
+    const bob = Math.sin(now * bobRate) * bobHeight;
     const glance =
       Math.sin(now * 0.42) * 0.012 +
       this.lookX * 0.018 +
       this.lookY * 0.006 +
-      (cheering ? Math.sin(now * 7) * 0.035 : 0);
-    const scale = cheering ? 1 + Math.sin(this.cheerTime * 13) * 0.035 : 1;
+      (cheering ? Math.sin(now * 7) * 0.035 : 0) +
+      (surprised ? Math.sin(now * 10) * 0.025 : 0);
+    const emphasis = cheering
+      ? 1 + Math.sin(this.cheerTime * 13) * 0.035
+      : surprised
+        ? 1 + Math.sin(this.surpriseTime * 15) * 0.065
+        : 1;
     ctx.save();
     ctx.translate(x, y + bob);
+    if (surprised) {
+      const pulse = 1.08 + (1.15 - this.surpriseTime) * 0.45;
+      ctx.globalAlpha = this.surpriseTime / 1.15;
+      ctx.strokeStyle = "#fff4ad";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -12, 116 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.rotate(glance);
-    ctx.scale(scale, scale);
-    ctx.drawImage(image, -112, -126, 224, 252);
+    ctx.scale(emphasis, emphasis);
+    ctx.drawImage(image, -130, -146, 260, 292);
+    if (surprised) {
+      ctx.font = "bold 30px ui-rounded, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff5b8";
+      ctx.strokeStyle = "#ee9f7f";
+      ctx.lineWidth = 4;
+      ctx.strokeText("!", 97, -107);
+      ctx.fillText("!", 97, -107);
+    }
     if (cheering) {
       for (let i = 0; i < 5; i += 1) {
         const angle = (Math.PI * 2 * i) / 5 + now * 1.4;

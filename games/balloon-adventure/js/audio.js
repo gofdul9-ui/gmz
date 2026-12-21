@@ -25,8 +25,9 @@ const REMOTE_PHOEBE_URL =
 export class BalloonAudio {
   constructor() {
     this.unlocked = false;
-    this.musicVolume = 0.24;
-    this.sfxVolume = 0.58;
+    this.musicVolume = 0.3;
+    this.sfxVolume = 0.7;
+    this.muted = false;
     this.voiceVolume = 0.68;
     this.voiceCooldown = 0;
     this.voiceUnavailable = false;
@@ -91,13 +92,30 @@ export class BalloonAudio {
   unlock() {
     if (this.unlocked) return;
     this.unlocked = true;
-    this.music
-      .play()
-      .catch(() => console.info("Balloon music unavailable; game continues."));
+    if (!this.muted)
+      this.music
+        .play()
+        .catch(() => console.info("Balloon music unavailable; game continues."));
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.muted) {
+      this.music.pause();
+      for (const effect of this.activeEffects) effect.pause();
+      this.activeEffects = [];
+      this.voice.pause();
+      this.voicePlaying = false;
+    } else if (this.unlocked) {
+      this.music
+        .play()
+        .catch(() => console.info("Balloon music unavailable; game continues."));
+    }
+    return this.muted;
   }
 
   async playSfx(name) {
-    if (!this.unlocked) return false;
+    if (!this.unlocked || this.muted) return false;
     const sound = this.effects.get(name);
     if (!sound) return false;
     this.activeEffects = this.activeEffects.filter(
@@ -134,7 +152,12 @@ export class BalloonAudio {
   }
 
   async playPhoebe({ force = false } = {}) {
-    if (!this.unlocked || this.voiceUnavailable || !this.voice.paused)
+    if (
+      !this.unlocked ||
+      this.muted ||
+      this.voiceUnavailable ||
+      !this.voice.paused
+    )
       return false;
     const now = performance.now();
     if (!force && now < this.voiceCooldown) return false;

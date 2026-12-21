@@ -23,8 +23,9 @@ const PHOEBE_REMOTE =
 export class GameAudio {
   constructor() {
     this.unlocked = false;
-    this.musicVolume = 0.25;
-    this.sfxVolume = 0.62;
+    this.musicVolume = 0.3;
+    this.sfxVolume = 0.72;
+    this.muted = false;
     this.voiceVolume = 0.68;
     this.voiceCooldown = 0;
     this.pendingVoice = false;
@@ -92,8 +93,23 @@ export class GameAudio {
     this.playMusic();
   }
 
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.muted) {
+      this.music.pause();
+      for (const sound of this.activeSfx) sound.pause();
+      this.activeSfx = [];
+      this.phoebe.pause();
+      this.voicePlaying = false;
+      this.pendingVoice = false;
+    } else if (this.unlocked) {
+      this.playMusic();
+    }
+    return this.muted;
+  }
+
   async playMusic() {
-    if (!this.unlocked) return false;
+    if (!this.unlocked || this.muted) return false;
     this.music.volume = this.voicePlaying
       ? this.musicVolume * 0.32
       : this.musicVolume;
@@ -114,7 +130,7 @@ export class GameAudio {
   }
 
   async playSfx(name) {
-    if (!this.unlocked) return false;
+    if (!this.unlocked || this.muted) return false;
     const sound = this.effects.get(name);
     if (!sound) return false;
     this.activeSfx = this.activeSfx.filter(
@@ -145,7 +161,7 @@ export class GameAudio {
   }
 
   async playPhoebe({ force = false, queue = false } = {}) {
-    if (!this.unlocked || this.remotePhoebeUnavailable) return false;
+    if (!this.unlocked || this.muted || this.remotePhoebeUnavailable) return false;
     const now = performance.now();
     if (!this.phoebe.paused) {
       if (queue) this.pendingVoice = true;

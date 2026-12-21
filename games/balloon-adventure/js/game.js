@@ -8,6 +8,9 @@ import { drawGarden } from "./scene.js";
 const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 const screenStatus = document.querySelector("#screen-status");
+const questProgress = document.querySelector("#quest-progress");
+const questGoal = document.querySelector("#quest-goal");
+const soundToggle = document.querySelector("[data-game-sound]");
 const audio = new BalloonAudio();
 const phoebe = new Phoebe();
 const balloons = [];
@@ -37,6 +40,8 @@ let lastGroupVoice = 0;
 let lastBumpSound = 0;
 let lastMovedCount = 0;
 let poppedCount = 0;
+let starProgress = 0;
+let starGoal = 3;
 let lastRideAt = -Infinity;
 let rideAnimation = null;
 
@@ -45,7 +50,7 @@ function makeLayout(worldHeight) {
     width: 432,
     height: worldHeight,
     bounds: { left: 20, right: 412, top: 68, bottom: worldHeight - 225 },
-    phoebe: { x: 112, y: worldHeight - 137 },
+    phoebe: { x: 136, y: worldHeight - 155 },
   };
 }
 
@@ -91,6 +96,10 @@ function randomKind() {
 }
 
 function spawnBalloon(point, kind = randomKind()) {
+  const starIsWaiting = balloons.some(
+    (balloon) => balloon.kind === "star" && !balloon.popped,
+  );
+  if (starProgress < starGoal && !starIsWaiting) kind = "star";
   if (balloons.length >= MAX_BALLOONS) {
     const oldest = balloons.findIndex((balloon) => !balloon.popped);
     balloons.splice(oldest >= 0 ? oldest : 0, 1);
@@ -123,6 +132,32 @@ function addParticle(x, y, kind, color, size, vx, vy, life = 0.75) {
     spin: (Math.random() - 0.5) * 4,
   });
   if (particles.length > 100) particles.shift();
+}
+
+function updateQuestProgress() {
+  if (!questProgress) return;
+  questProgress.textContent = `${starProgress} / ${starGoal} ★`;
+  questProgress.setAttribute(
+    "aria-label",
+    `${starProgress} dari ${starGoal} balon bintang`,
+  );
+}
+
+function starCelebration() {
+  const colors = ["#fff1a7", "#ffb4cd", "#a8e5cf", "#b5c1ff"];
+  for (let i = 0; i < 22; i += 1) {
+    const angle = (Math.PI * 2 * i) / 22;
+    addParticle(
+      layout.phoebe.x,
+      layout.phoebe.y - 98,
+      "star",
+      colors[i % colors.length],
+      5 + Math.random() * 5,
+      Math.cos(angle) * (22 + Math.random() * 34),
+      Math.sin(angle) * (24 + Math.random() * 36) - 18,
+      0.9 + Math.random() * 0.45,
+    );
+  }
 }
 
 function popEffects(balloon) {
@@ -173,8 +208,8 @@ function popEffects(balloon) {
       : `Balon ${balloon.kind} berkilau.`;
 }
 
-function startPhoebeRide() {
-  if (rideAnimation || time - lastRideAt < 24) return false;
+function startPhoebeRide(force = false) {
+  if (rideAnimation || (!force && time - lastRideAt < 24)) return false;
   lastRideAt = time;
   rideAnimation = {
     elapsed: 0,
@@ -196,7 +231,7 @@ function startPhoebeRide() {
   rideAnimation.balloon.lift = 0;
   rideAnimation.balloon.vx = 0;
   rideAnimation.balloon.vy = 0;
-  phoebe.setMood("surprised");
+  phoebe.surprise();
   audio.playSfx("appear");
   audio.playSfx("wind");
   audio.playPhoebe();
@@ -289,6 +324,7 @@ function beginAudio() {
 
 function onTap(screenX, screenY) {
   beginAudio();
+  if (questGoal) questGoal.textContent = "Bantu Phoebe kumpulkan bintang";
   const point = stagePoint(screenX, screenY);
   let nearest = null;
   let nearestDistance = Infinity;
@@ -304,7 +340,26 @@ function onTap(screenX, screenY) {
   if (nearest && nearest.pop()) {
     popEffects(nearest);
     poppedCount += 1;
-    if (poppedCount % 4 === 0) startPhoebeRide();
+    if (nearest.kind === "star" && starProgress < starGoal) {
+      starProgress += 1;
+      phoebe.surprise();
+      if (starProgress >= starGoal) {
+        const finishedGoal = starGoal;
+        starGoal = Math.min(5, starGoal + 1);
+        starProgress = 0;
+        if (questGoal)
+          questGoal.textContent = `Hebat! Target baru: ${starGoal} bintang`;
+        starCelebration();
+        phoebe.wave();
+        startPhoebeRide(true);
+        screenStatus.textContent = `Hebat! Phoebe menemukan ${finishedGoal} bintang dan terbang merayakannya.`;
+      } else {
+        screenStatus.textContent = `Phoebe kaget senang! ${starProgress} dari ${starGoal} bintang terkumpul.`;
+      }
+      updateQuestProgress();
+    } else if (poppedCount % 4 === 0) {
+      startPhoebeRide();
+    }
     return;
   }
 
@@ -318,6 +373,7 @@ function onTap(screenX, screenY) {
 
 function onSwipe(screenX, screenY, dx, dy) {
   beginAudio();
+  if (questGoal) questGoal.textContent = "Bantu Phoebe kumpulkan bintang";
   const point = stagePoint(screenX, screenY);
   const worldDX = dx / scale;
   const worldDY = dy / scale;
@@ -354,6 +410,22 @@ function onSwipe(screenX, screenY, dx, dy) {
   }
 }
 
+if (soundToggle) {
+  soundToggle.addEventListener("click", () => {
+    if (!started) {
+      started = true;
+      audio.unlock();
+    }
+    const muted = audio.toggleMute();
+    soundToggle.textContent = muted ? "🔇" : "🔊";
+    soundToggle.setAttribute(
+      "aria-label",
+      muted ? "Nyalakan suara" : "Matikan suara",
+    );
+    screenStatus.textContent = muted ? "Suara dimatikan." : "Suara dinyalakan.";
+  });
+}
+
 new Interaction(canvas, { onTap, onSwipe });
 window.addEventListener("resize", resize, { passive: true });
 window.addEventListener("orientationchange", resize, { passive: true });
@@ -367,6 +439,7 @@ resize();
   [250, layout.height * 0.55, "plain"],
   [329, layout.height * 0.61, "plain"],
 ].forEach(([x, y, kind]) => spawnBalloon({ x, y }, kind));
+updateQuestProgress();
 
 function update(dt) {
   time += dt;

@@ -169,6 +169,14 @@ export class Fish {
     ctx.beginPath();
     ctx.ellipse(27, 4, 2.2 + mouth * 2.8, 1.7 + mouth * 3, 0, 0, Math.PI * 2);
     ctx.stroke();
+    if (this.cheerTime > 0) {
+      const sparkleAlpha = Math.min(1, this.cheerTime / 0.45);
+      ctx.globalAlpha = sparkleAlpha;
+      ctx.fillStyle = "#fff1a7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("✦", -14, -27 - Math.sin(now * 10 + this.id) * 3);
+      ctx.fillText("✦", 34, 21 + Math.sin(now * 9 + this.id) * 3);
+    }
     ctx.restore();
   }
 }
