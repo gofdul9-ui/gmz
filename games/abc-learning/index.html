@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#bce9ff" />
+    <meta
+      name="description"
+      content="Belajar huruf, vokal, bunyi, dan suku kata bersama Phoebe Chubby."
+    />
+    <title>Phoebe Chubby: ABC Learning Adventure</title>
+    <link
+      rel="icon"
+      href="../../assets/mascot/expressions/optimized/04_senang.webp"
+      type="image/webp"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/animations.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="Phoebe Chubby: ABC Learning Adventure">
+      <div class="garden" aria-hidden="true">
+        <span class="sun-glow"></span><span class="cloud cloud-one"></span
+        ><span class="cloud cloud-two"></span>
+        <span class="hill hill-back"></span
+        ><span class="hill hill-front"></span>
+        <span class="flower flower-one">✿</span
+        ><span class="flower flower-two">✿</span
+        ><span class="butterfly butterfly-one">🦋</span
+        ><span class="butterfly butterfly-two">🦋</span>
+      </div>
+      <div class="mode-dots" id="mode-dots" aria-hidden="true"></div>
+      <section id="stage" class="stage" aria-live="polite"></section>
+      <div class="object-reveal" id="object-reveal" aria-live="polite" hidden>
+        <span class="object-emoji" id="object-emoji" aria-hidden="true"></span>
+        <span class="object-name" id="object-name"></span>
+      </div>
+      <button
+        id="phoebe"
+        class="phoebe"
+        type="button"
+        aria-label="Phoebe Chubby tersenyum"
+      >
+        <img
+          id="phoebe-image"
+          src="../../assets/mascot/expressions/optimized/04_senang.webp"
+          alt="Phoebe Chubby"
+          draggable="false"
+        />
+        <span class="phoebe-mouth" aria-hidden="true"></span>
+        <span class="phoebe-sparkle" aria-hidden="true">✦</span>
+      </button>
+      <p id="audio-status" class="sr-only" aria-live="polite"></p>
+      <div class="sr-only" id="live-status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

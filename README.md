@@ -1,60 +1,62 @@
-# Phoebicubi Alphabet Adventure
+# Phoebe Chubby — Game collection
 
-Fondasi modular permainan edukasi huruf A–Z untuk anak usia dini, berbahasa Indonesia. Game menyediakan tiga kegiatan tanpa timer, hukuman, keyboard, atau drag-and-drop: **Belajar Huruf**, **Cari Huruf**, dan **Cari Gambar**. Progres huruf disimpan di `localStorage` pada perangkat pemain.
+Root `index.html` langsung mengalihkan ke **Phoebe Chubby: ABC Learning Adventure** (`games/abc-learning/`). Tidak ada halaman menu/Play. Navigasi aktivitas ABC dilakukan dengan swipe horizontal; layar juga bergerak ke aktivitas selanjutnya secara perlahan setelah sekitar 52 detik tanpa sentuhan.
 
-> **Status aset:** 12 gambar ekspresi Phoebicubi yang diberikan pengguna kini disimpan di `assets/mascot/expressions/` beserta varian WebP teroptimasi yang dipakai game. Lisensi/provenance gambar mengikuti konfirmasi pemilik. Ilustrasi kubus sementara sebelumnya tetap menjadi fallback. Tautan audio MyInstants yang diberikan pengguna tersedia sebagai tombol eksternal; tombol membuka halaman tersebut di tab baru. Audio tidak disematkan sebagai file atau stream dalam game karena tautan yang diberikan adalah halaman, bukan URL berkas audio langsung. Rekaman suara hewan dan voice-over lokal lain belum tersedia.
-
-## Jalankan game
-
-ES Modules dan pemuatan data JSON membutuhkan HTTP lokal. Dari root repository:
+## Jalankan lokal
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Buka `http://localhost:8000/` atau langsung `/games/alphabet-adventure/`. Alternatifnya gunakan ekstensi Live Server pada editor. Game inti serta musik/SFX lokal dapat berjalan offline setelah repository tersedia dan server lokal dijalankan; tombol MyInstants opsional memerlukan internet. Membuka `index.html` langsung sebagai `file://` tidak didukung oleh browser yang membatasi `fetch()` modul.
+Buka `http://localhost:8000/`. Browser harus mendukung ES Modules, Pointer Events, dan canvas tidak diperlukan untuk ABC. `file://` tidak didukung.
 
-## Struktur proyek
+## Game
 
-```text
-index.html, home.css                  # katalog/beranda proyek
-README.md
-assets/
-  mascot/
-    expressions/                       # 12 PNG asli dari lampiran pengguna
-    expressions/optimized/*.webp        # varian runtime transparan 512px
-    phoebicubi-placeholder.svg         # fallback bila ekspresi gagal dimuat
-  audio/
-    background-music/*.wav            # empat motif musik lokal buatan proyek
-    sound-effects/{interaction,success,failure,transition}/*.wav
-    animals/                           # belum ada rekaman yang dapat dipakai
-    voice-over/                        # belum ada rekaman yang dapat dipakai
-games/alphabet-adventure/
-  index.html, game.css, game.js, config.js
-  components/                          # alphabet, audio, mascot, navigasi, animasi, progres
-  data/alphabet.json
-  data/audio-manifest.json
-docs/                                   # lisensi, status aset, panduan pengembangan
-scripts/validate-assets.mjs
+- **ABC Learning Adventure**: root `/` atau `games/abc-learning/index.html`. Lima aktivitas: vokal A I U E O, alfabet A–Z, pengenalan fonem, 25 suku kata, dan dua lagu berlirik original.
+- **Balloon Adventure**: `games/balloon-adventure/index.html`.
+- **Feeding Time**: `games/feeding-time/index.html`.
+- **Alphabet Adventure** (game terdahulu): `games/alphabet-adventure/index.html`.
+
+Semua game tetap dalam repository; root hanya memilih ABC sebagai titik awal.
+
+## ABC Learning Adventure
+
+`games/abc-learning/js/` berisi `main.js`, `alphabet.js`, `vowels.js`, `phonics.js`, `syllables.js`, `animations.js`, `audio.js`, `phoebe.js`, dan `interaction.js`. CSS dipisah menjadi `css/style.css` dan `css/animations.css`. Data alfabet 26 huruf ada di `data/alphabet.json`.
+
+- Mulai dari vokal dengan lima balok besar; semua A–Z bisa disentuh pada grid 6×5.
+- Mode fonem menampilkan B, M, S, K dan simbol `/b/`, `/m/`, `/s/`, `/k/`; ia hanya memutar klip fonem lokal bila klip tersedia. Tidak mengganti fonem dengan nama huruf yang dapat menambahkan vokal.
+- Grid suku kata B/M/P/K/S × A/I/U/E/O memicu audio, animasi gabung, dan contoh objek.
+- Phoebe memakai ekspresi WebP lokal, idle, kedip, dan reaksi; sentuhan maskot dapat memicu suara best-effort.
+- Swipe satu jari mengubah aktivitas; sentuhan kartu memilih materi. Tidak ada skor, kuis, keyboard, scrolling, atau tombol Play.
+- Musik instrumental baru tersedia sebagai MP3 lokal looping; delapan efek nonverbal juga tersedia MP3 lokal dengan WAV sumber.
+
+### Batasan suara yang perlu diketahui
+
+**Belum ada rekaman TTS Piper lokal.** Model yang diminta pengguna dari Hugging Face tidak diunduh dari sandbox ini, jadi 0/82 klip lokal untuk vokal, nama huruf, contoh kata, dan suku kata. Runtime menggunakan Web Speech API `id-ID` pada browser/OS sebagai fallback; keberadaan voice dan kualitasnya berbeda per perangkat dan belum diuji di browser target. Audio fonem murni 0/4 agar tidak menyesatkan dengan pengucapan nama huruf. Lirik lagu original dibacakan oleh voice perangkat, bukan dinyanyikan.
+
+Audio Phoebe lokal juga belum tersedia; URL MyInstants yang pengguna berikan dipakai hanya sebagai fallback best-effort. Hak audio online belum diverifikasi. Musik dan efek game ABC adalah audio sintetis nonverbal original, bukan rekaman suara atau nyanyian.
+
+Untuk menghasilkan bank suara lokal setelah model Piper didapat secara sah, jalankan:
+
+```sh
+python3 scripts/generate-abc-tts.py --model /path/to/id_ID-news_tts-medium-q8.onnx --config /path/to/id_ID-news_tts-medium-q8.onnx.json
 ```
 
-## Menambahkan aset
+Script menghasilkan WAV lokal tetapi **tidak mengunduh model**. Dengarkan dan koreksi setiap vokal/nama/kata/suku kata sebelum rilis. Ia sengaja tidak menghasilkan klip konsonan murni. Petunjuk sumber dan status lisensi ada di `games/abc-learning/audio-sources/`.
 
-- **Ekspresi Phoebicubi:** 12 ekspresi sudah dipetakan di `games/alphabet-adventure/components/mascot.js`; PNG sumber disimpan tanpa perubahan dan game memakai WebP transparan 512×512 agar lebih ringan. Mood permainan memilih senang, bingung, tertawa, dan ekspresi lain. Bila varian tidak dapat dimuat, maskot SVG fallback digunakan.
-- **Musik latar:** tambahkan file lokal yang legal ke `assets/audio/background-music/`, lalu daftarkan nama dan path relatif di `data/audio-manifest.json`. Panggil `audio.playMusic('nama')`. Gunakan loop yang halus dan loudness yang lembut.
-- **Sound effect:** tempatkan file di kategori `assets/audio/sound-effects/` yang sesuai, daftarkan di objek `soundEffects`, lalu panggil `audio.playSFX('nama')`. Audio manager tidak memerlukan perubahan untuk nama SFX baru.
-- **Suara hewan baru:** simpan rekaman asli yang izin penggunaannya jelas di `assets/audio/animals/<id>/<id>.mp3` (atau `.wav`); buat direktori khusus bila belum ada. Tambahkan entri `"<id>": "../../../assets/audio/animals/<id>/<id>.mp3"` ke objek `animals` pada manifest. Field `animal` pada huruf di `data/alphabet.json` memakai ID yang sama. Audio manager mengambil entri manifest, jadi tidak perlu mengubah kodenya. Catat sumber, pemilik, lisensi, durasi, dan atribusi di `docs/AUDIO-MANIFEST.md` serta `docs/ASSET-LICENSES.md`. Jangan daftarkan audio sebelum filenya benar-benar tersedia dan sah.
-- **Voice-over:** masukkan rekaman maskot yang disetujui ke `assets/audio/voice-over/`, daftarkan dalam `voiceOver` dan panggil `audio.playVoice('id')`. `voiceOver` kosong sampai rekaman disediakan.
-- **Huruf:** tambahkan/ubah objek huruf di `data/alphabet.json` (`letter`, `word`, `emoji`, dan opsional `animal`/`sound`). Untuk alfabet Indonesia A–Z, tetap pertahankan 26 huruf dan urutan. Ilustrasi kata saat ini menggunakan emoji sistem, bukan 26 berkas gambar lokal.
+## Generator musik dan SFX
 
-## Audio dan aset
+```sh
+python3 scripts/generate-abc-music.py
+python3 scripts/generate-abc-sfx.py
+```
 
-Musik dan efek game yang tersedia tetap berupa berkas WAV lokal; keenam efek dan empat musik adalah **audio sintetis orisinal sederhana**, bukan rekaman hewan atau suara maskot. Game menyediakan tombol **Suara Phoebicubi** yang membuka halaman MyInstants pilihan pengguna di tab baru. Tombol tersebut membutuhkan koneksi internet dan pemutaran terjadi pada halaman MyInstants, bukan melalui AudioManager atau pemutar audio internal game. Belum ada direct URL berkas audio yang diverifikasi, sehingga audio tidak di-hotlink sebagai sumber `<audio>` dan tidak didaftarkan sebagai voice-over. Aset hewan serta voice-over lokal lain tetap belum tersedia. Musik lokal mulai setelah interaksi pertama, mempunyai kontrol volume kanal di AudioManager, dan direndahkan saat voice/hewan prioritas lebih tinggi dimainkan.
+Keduanya menulis WAV sumber yang sudah disertakan. File MP3 runtime dibangun lokal dari sumber WAV. Generator tidak memakai sampel eksternal.
 
-Lihat [laporan audio](docs/AUDIO-MANIFEST.md), [lisensi aset](docs/ASSET-LICENSES.md), dan [panduan development](docs/DEVELOPMENT.md). Periksa berkas lokal dengan:
+## Validasi
 
 ```sh
 node scripts/validate-assets.mjs
 ```
 
-Opsi `--strict` memberi exit code gagal jika daftar aset hewan wajib belum lengkap; untuk checkout ini hal tersebut **memang diperkirakan gagal** karena rekaman hewan belum tersedia.
+Jalankan juga `node --check` pada modul JS dan smoke test halaman dari server HTTP. Validator menghitung aset ABC, memeriksa header MP3/WAV, dan melaporkan bank TTS/fonem yang masih kosong. Atribusi dan batas lisensi tercatat di `games/abc-learning/audio-sources/SOURCES.md` dan `LICENSES.md`, serta `docs/` untuk game lain.

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#bdeeff" />
+    <meta
+      name="description"
+      content="Phoebe Chubby menemani si kecil bermain di kolam ikan yang tenang."
+    />
+    <title>Phoebe Chubby: Feeding Time!</title>
+    <link
+      rel="icon"
+      href="../../assets/mascot/expressions/optimized/04_senang.webp"
+      type="image/webp"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="Phoebe Chubby: Feeding Time!">
+      <canvas
+        id="pond"
+        aria-label="Kolam ikan interaktif. Sentuh air untuk memberi makan, usap untuk membuat riak."
+      ></canvas>
+      <p class="sr-only" id="screen-status" aria-live="polite">
+        Kolam bermain siap.
+      </p>
+    </main>
+    <script type="module" src="./js/game.js"></script>
+  </body>
+</html>

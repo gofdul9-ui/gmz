@@ -1,0 +1,186 @@
+[
+  {
+    "letter": "A",
+    "name": "a",
+    "word": "Apel",
+    "emoji": "🍎",
+    "color": "#ff91a4"
+  },
+  {
+    "letter": "B",
+    "name": "be",
+    "word": "Bola",
+    "emoji": "⚽",
+    "color": "#ffd276"
+  },
+  {
+    "letter": "C",
+    "name": "ce",
+    "word": "Cicak",
+    "emoji": "🦎",
+    "color": "#91d9bd"
+  },
+  {
+    "letter": "D",
+    "name": "de",
+    "word": "Domba",
+    "emoji": "🐑",
+    "color": "#a9b9f4"
+  },
+  {
+    "letter": "E",
+    "name": "e",
+    "word": "Ember",
+    "emoji": "🪣",
+    "color": "#d0a2eb"
+  },
+  {
+    "letter": "F",
+    "name": "ef",
+    "word": "Foto",
+    "emoji": "📷",
+    "color": "#ffad90"
+  },
+  {
+    "letter": "G",
+    "name": "ge",
+    "word": "Gajah",
+    "emoji": "🐘",
+    "color": "#f4a8c3"
+  },
+  {
+    "letter": "H",
+    "name": "ha",
+    "word": "Harimau",
+    "emoji": "🐯",
+    "color": "#ffc66f"
+  },
+  {
+    "letter": "I",
+    "name": "i",
+    "word": "Ikan",
+    "emoji": "🐟",
+    "color": "#84d7ce"
+  },
+  {
+    "letter": "J",
+    "name": "je",
+    "word": "Jeruk",
+    "emoji": "🍊",
+    "color": "#ffa66f"
+  },
+  {
+    "letter": "K",
+    "name": "ka",
+    "word": "Kucing",
+    "emoji": "🐱",
+    "color": "#a7b3ee"
+  },
+  {
+    "letter": "L",
+    "name": "el",
+    "word": "Lebah",
+    "emoji": "🐝",
+    "color": "#ffd46d"
+  },
+  {
+    "letter": "M",
+    "name": "em",
+    "word": "Mobil",
+    "emoji": "🚗",
+    "color": "#f19dad"
+  },
+  {
+    "letter": "N",
+    "name": "en",
+    "word": "Nanas",
+    "emoji": "🍍",
+    "color": "#a2dc92"
+  },
+  {
+    "letter": "O",
+    "name": "o",
+    "word": "Obor",
+    "emoji": "🏮",
+    "color": "#f59c83"
+  },
+  {
+    "letter": "P",
+    "name": "pe",
+    "word": "Pisang",
+    "emoji": "🍌",
+    "color": "#ffe17b"
+  },
+  {
+    "letter": "Q",
+    "name": "ki",
+    "word": "Qurban",
+    "emoji": "🐐",
+    "color": "#bba0e9",
+    "special": true
+  },
+  {
+    "letter": "R",
+    "name": "er",
+    "word": "Rumah",
+    "emoji": "🏠",
+    "color": "#ff9daf"
+  },
+  {
+    "letter": "S",
+    "name": "es",
+    "word": "Sapi",
+    "emoji": "🐄",
+    "color": "#b3d6f5"
+  },
+  {
+    "letter": "T",
+    "name": "te",
+    "word": "Topi",
+    "emoji": "🧢",
+    "color": "#b1dfad"
+  },
+  {
+    "letter": "U",
+    "name": "u",
+    "word": "Ular",
+    "emoji": "🐍",
+    "color": "#8cd5a6"
+  },
+  {
+    "letter": "V",
+    "name": "ve",
+    "word": "Vas",
+    "emoji": "🏺",
+    "color": "#bd9de7"
+  },
+  {
+    "letter": "W",
+    "name": "we",
+    "word": "Wortel",
+    "emoji": "🥕",
+    "color": "#ffad78"
+  },
+  {
+    "letter": "X",
+    "name": "eks",
+    "word": "Xilofon",
+    "emoji": "🎼",
+    "color": "#8ed9ca",
+    "special": true
+  },
+  {
+    "letter": "Y",
+    "name": "ye",
+    "word": "Yoyo",
+    "emoji": "🪀",
+    "color": "#f0a6c6"
+  },
+  {
+    "letter": "Z",
+    "name": "zet",
+    "word": "Zebra",
+    "emoji": "🦓",
+    "color": "#aebaf3"
+  }
+]

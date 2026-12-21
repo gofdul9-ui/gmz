@@ -1,30 +1,29 @@
 # Panduan development
 
-## Struktur modul
+## Entrypoints dan game
 
-- `game.js`: inisialisasi, perpindahan mode, interaksi dan integrasi modul.
-- `config.js`: path modul/data dan pengaturan kanal audio.
-- `components/audio-manager.js`: pemutaran lokal, preload, loading/error events, volume kanal, mute, prioritas dan musik yang duck saat suara prioritas lebih tinggi.
-- `components/alphabet.js`: render huruf satu per satu dan papan A–Z.
-- `components/navigation.js`: tab, tombol sebelumnya/berikutnya dan swipe horizontal.
-- `components/mascot.js`: memetakan mood ke 12 ekspresi Phoebicubi dan menggunakan SVG fallback.
-- `components/animation.js`: konfeti dan animasi objek.
-- `components/progress.js`: progres pembelajaran via `localStorage`.
-- `data/alphabet.json`: kosakata, emoji, dan ID opsional untuk audio hewan.
-- `data/audio-manifest.json`: hanya path audio lokal yang saat ini benar-benar ada.
+- Root `index.html` langsung mengalihkan ke ABC Learning Adventure.
+- `games/abc-learning/` berisi pengalaman literacy A–Z; `js/main.js` mengatur lima aktivitas dan Pointer Events.
+- `games/balloon-adventure/` adalah salinan mandiri Balloon Adventure; modul asli/asset root yang dibuat sebelumnya tetap dipertahankan.
+- `games/feeding-time/` dan `games/alphabet-adventure/` tetap terpisah.
 
-## Menjalankan dan menguji
+## ABC Learning Adventure
 
-Jalankan server HTTP lokal dari root repository (`python3 -m http.server 8000`) lalu buka beranda. Hindari `file://`, karena browser umumnya memblokir pemuatan ES Modules dan JSON lokal dari origin file. Tidak ada framework, paket npm, atau CDN. Tombol audio maskot adalah tautan eksternal opsional ke halaman MyInstants yang disediakan pengguna; game inti tetap memakai aset lokal dan tombol tersebut memerlukan koneksi internet.
+- `js/alphabet.js`, `vowels.js`, `phonics.js`, dan `syllables.js`: data/panel vokal, A–Z, bunyi huruf, serta kombinasi B/M/P/K/S.
+- `js/audio.js`: satu antrean guru untuk mencegah voice tumpang-tindih, MP3 musik/SFX lokal, dan fallback Browser Speech API dengan tag `id-ID`.
+- `js/phoebe.js`: ekspresi user-supplied lokal, idle/kedip, dan reaksi.
+- `js/interaction.js`: Pointer Events satu-jari, swipe untuk berpindah aktivitas dan memberi goyangan ringan pada balok.
+- `css/style.css`, `css/animations.css`: viewport mobile, lima panel tanpa scroll, dan balok huruf CSS bergradasi.
+- `data/alphabet.json`: 26 huruf, nama Indonesia dan contoh kata.
 
-Jalankan pemeriksa aset dengan `node scripts/validate-assets.mjs`. Pemeriksaan memvalidasi referensi manifest, header WAV, 12 PNG sumber, 12 WebP runtime, dan SVG fallback. `--strict` mengembalikan status gagal jika rekaman hewan wajib masih belum disediakan, sebagaimana keadaan repository sekarang.
+Audio manager memakai file lokal jika tersedia. Pada checkout ini belum ada audio lokal ujaran Piper (0/82) atau fonem (0/4); untuk teks spoken runtime mencoba Web Speech API dengan bahasa Indonesia, yang kualitas/voice-nya bergantung perangkat. Klip fonem tidak disintesis dari nama huruf. Lirik lagu original dibaca, bukan dinyanyikan, karena belum ada rekaman/mesin singing yang ditinjau.
 
-## Aturan audio
+## Membuat dan memvalidasi audio
 
-Panggil `preloadAudio()` saat startup; pemutaran baru diminta sesudah gesture pertama agar aturan autoplay browser dipatuhi. URL manifest di-resolve terhadap URL manifest, bukan origin pihak ketiga. Jangan menambahkan URL remote ke manifest. `playAnimalSound(id)` dan `playVoice(id)` aman ketika berkas tidak ada; event `missing` memungkinkan UI memberi tahu orang tua. Suara dengan prioritas lebih rendah dihentikan saat kanal prioritas lebih tinggi dimainkan; musik latar direndahkan selama voice/hewan aktif. Volume kanal terpisah diatur melalui `setMusicVolume`, `setSFXVolume`, `setVoiceVolume`, dan `setAnimalVolume`.
+WAV musik/SFX original dapat dibuat dengan `python3 scripts/generate-abc-music.py` dan `python3 scripts/generate-abc-sfx.py`; WAV sumber dan MP3 runtime sudah disertakan. Piper script tidak mengunduh model: `python3 scripts/generate-abc-tts.py --model <local.onnx> --config <local.json>`. Perlu instalasi Piper/eSpeak NG dan model lokal yang sah. Script menghasilkan WAV ujaran yang belum tervalidasi; dengarkan dan koreksi setiap file sebelum distribusi.
 
-Untuk mengukur duration berkas saat manifest audio berkembang, gunakan `ffprobe` jika tersedia atau metadata decoder audio lokal. Pastikan file ada dan dapat dibaca browser sebelum manifest diperbarui; catat lisensi/atribusi. Periksa seluruh aset dengan validator sebelum rilis.
+Validasi: `node scripts/validate-assets.mjs`; sintaks: `node --check` pada setiap modul. Untuk HTTP smoke test jalankan `python3 -m http.server 8000`, lalu periksa `/`, `/games/abc-learning/index.html`, `/games/balloon-adventure/index.html`, `/games/feeding-time/index.html`, dan `/games/alphabet-adventure/index.html` beserta asetnya.
 
-## Pertimbangan produksi
+## Batas lisensi
 
-Game adalah fondasi fungsional, namun konten audio dan ilustrasi yang hilang sengaja tidak disamarkan. Rekaman hewan/voice-over, mascot resmi beserta ekspresi, dan ilustrasi objek lokal perlu melalui proses akuisisi atau produksi berlisensi sebelum disebut siap rilis. Uji di telepon/tablet target, terutama ukuran sentuh, pengucapan bahasa Indonesia, volume aman, serta dukungan browser offline.
+Detail model/TTS dan SFX di `games/abc-learning/audio-sources/SOURCES.md` serta `LICENSES.md`. Model Piper yang ditautkan pengguna belum diunduh dan lisensinya belum diverifikasi. Aset Phoebe disediakan pengguna; distribusi karakter/audio eksternal membutuhkan izin masing-masing. Musik/SFX dihasilkan lokal tanpa sampling.

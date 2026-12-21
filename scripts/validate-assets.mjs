@@ -63,6 +63,180 @@ for (const [category, entries] of Object.entries(manifest)) {
     }
   }
 }
+const feedingEffects = [
+  "water-splash.wav",
+  "soft-pop.wav",
+  "food-plop.wav",
+  "fish-munch.wav",
+  "underwater-bubbles.wav",
+  "happy-bubbles.wav",
+  "water-ripple.wav",
+  "bubble-pop.wav",
+];
+for (const name of feedingEffects) {
+  const relative = `assets/audio/effects/${name}`;
+  const target = path.join(root, relative);
+  try {
+    const data = await readFile(target);
+    if (
+      data.toString("ascii", 0, 4) !== "RIFF" ||
+      data.toString("ascii", 8, 12) !== "WAVE"
+    ) {
+      errors.push(`Invalid WAV header: ${relative}`);
+    } else {
+      found += 1;
+      console.log(`OK      feeding-time SFX: ${relative}`);
+    }
+  } catch {
+    missing += 1;
+    console.log(`MISSING feeding-time SFX: ${relative}`);
+  }
+}
+const balloonEffects = [
+  "balloon-appear.wav",
+  "balloon-whoosh.wav",
+  "soft-wind.wav",
+  "balloon-boing.wav",
+  "balloon-pop.wav",
+  "star-sparkle.wav",
+  "heart-chime.wav",
+  "rainbow-shimmer.wav",
+  "bubble-touch.wav",
+  "balloon-bounce.wav",
+];
+for (const name of balloonEffects) {
+  const relative = `assets/audio/effects/${name}`;
+  const target = path.join(root, relative);
+  try {
+    const data = await readFile(target);
+    if (
+      data.toString("ascii", 0, 4) !== "RIFF" ||
+      data.toString("ascii", 8, 12) !== "WAVE"
+    ) {
+      errors.push(`Invalid WAV header: ${relative}`);
+    } else {
+      found += 1;
+      console.log(`OK      balloon-adventure SFX: ${relative}`);
+    }
+  } catch {
+    missing += 1;
+    console.log(`MISSING balloon-adventure SFX: ${relative}`);
+  }
+}
+const balloonMusic = path.join(
+  root,
+  "assets/audio/background/balloon-background.mp3",
+);
+try {
+  const data = await readFile(balloonMusic);
+  if (data[0] !== 0xff || (data[1] & 0xe0) !== 0xe0)
+    errors.push(
+      "Invalid MP3 frame header: assets/audio/background/balloon-background.mp3",
+    );
+  else {
+    found += 1;
+    console.log(
+      "OK      balloon-adventure music: assets/audio/background/balloon-background.mp3",
+    );
+  }
+} catch {
+  missing += 1;
+  console.log(
+    "MISSING balloon-adventure music: assets/audio/background/balloon-background.mp3",
+  );
+}
+const abcMp3Files = [
+  "background/abc-background.mp3",
+  "background/vowel-background.mp3",
+  "effects/letter-pop.mp3",
+  "effects/letter-appear.mp3",
+  "effects/letter-bounce.mp3",
+  "effects/magic-sparkle.mp3",
+  "effects/soft-chime.mp3",
+  "effects/button-tap.mp3",
+  "effects/vowel-glow.mp3",
+  "effects/syllable-merge.mp3",
+];
+const abcWavSources = [
+  "background/abc-background.wav",
+  "background/vowel-background.wav",
+  "effects/letter-pop.wav",
+  "effects/letter-appear.wav",
+  "effects/letter-bounce.wav",
+  "effects/magic-sparkle.wav",
+  "effects/soft-chime.wav",
+  "effects/button-tap.wav",
+  "effects/vowel-glow.wav",
+  "effects/syllable-merge.wav",
+];
+for (const relativeAsset of [...abcMp3Files, ...abcWavSources]) {
+  const relative = `assets/audio/abc-learning/${relativeAsset}`;
+  const target = path.join(root, relative);
+  try {
+    const data = await readFile(target);
+    const valid = relative.endsWith(".wav")
+      ? data.toString("ascii", 0, 4) === "RIFF" &&
+        data.toString("ascii", 8, 12) === "WAVE"
+      : data[0] === 0xff && (data[1] & 0xe0) === 0xe0;
+    if (!valid) errors.push(`Invalid audio header: ${relative}`);
+    else {
+      found += 1;
+      console.log(`OK      abc-learning music/SFX: ${relative}`);
+    }
+  } catch {
+    missing += 1;
+    console.log(`MISSING abc-learning music/SFX: ${relative}`);
+  }
+}
+const localEducationalVoices = [
+  ...["a", "i", "u", "e", "o"].map((name) => `vowels/vowel-${name}.wav`),
+  ..."abcdefghijklmnopqrstuvwxyz"
+    .split("")
+    .map((name) => `alphabet/letter-${name}.wav`),
+  ..."bmpks"
+    .split("")
+    .flatMap((consonant) =>
+      [..."aiueo"].map((vowel) => `syllables/${consonant}${vowel}.wav`),
+    ),
+  ..."abcdefghijklmnopqrstuvwxyz"
+    .split("")
+    .map((name) => `words/word-${name}.wav`),
+];
+let educationalVoiceCount = 0;
+for (const relativeAsset of localEducationalVoices) {
+  try {
+    const data = await readFile(
+      path.join(root, "assets/audio/abc-learning", relativeAsset),
+    );
+    if (
+      data.toString("ascii", 0, 4) === "RIFF" &&
+      data.toString("ascii", 8, 12) === "WAVE"
+    )
+      educationalVoiceCount += 1;
+    else errors.push(`Invalid educational voice WAV: ${relativeAsset}`);
+  } catch {
+    /* TTS bank is optional until locally generated and reviewed. */
+  }
+}
+console.log(
+  `ABC educational WAV voice clips available: ${educationalVoiceCount}/${localEducationalVoices.length}`,
+);
+console.log(
+  "Isolated consonant phoneme clips available: 0/4 (not synthesized to avoid adding vowels)",
+);
+const localPhoebeVoice = path.join(
+  root,
+  "assets/audio/phoebe/phoebechubby.mp3",
+);
+try {
+  await access(localPhoebeVoice);
+  found += 1;
+  console.log(
+    "OK      local Phoebe voice: assets/audio/phoebe/phoebechubby.mp3",
+  );
+} catch {
+  console.log("MISSING local Phoebe voice: online MP3 fallback is configured");
+}
 const registeredAnimals = new Set(Object.keys(manifest.animals ?? {}));
 const missingAnimals = requiredAnimals.filter(
   (animal) => !registeredAnimals.has(animal),

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#aee4ff" />
+    <meta
+      name="description"
+      content="Phoebe Chubby bermain lembut bersama balon warna-warni di taman fantasi."
+    />
+    <title>Phoebe Chubby: Balloon Adventure!</title>
+    <link
+      rel="icon"
+      href="../../assets/mascot/expressions/optimized/04_senang.webp"
+      type="image/webp"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="Phoebe Chubby: Balloon Adventure!">
+      <canvas
+        id="garden"
+        aria-label="Taman balon interaktif. Sentuh ruang kosong untuk memunculkan balon, sentuh balon untuk membuatnya meletus, dan usap untuk mendorong balon."
+        role="img"
+      ></canvas>
+      <p id="screen-status" class="sr-only" aria-live="polite">
+        Taman dan balon sedang bermain.
+      </p>
+    </main>
+    <script type="module" src="./js/game.js"></script>
+  </body>
+</html>
