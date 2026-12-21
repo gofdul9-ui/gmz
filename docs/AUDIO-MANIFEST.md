@@ -1,6 +1,8 @@
 # Laporan audio dan manifest
 
-**Hasil inspeksi:** tidak ada aset audio pada repository awal. Audio fisik yang tersedia sekarang adalah hasil nada/musik sintetis lokal buatan khusus untuk interaksi game. Tidak ada file audio hasil unduhan online, dan tidak ada rekaman natural yang ditandai seolah sudah tersedia.
+**Pembaruan:** permainan memiliki 10 aset audio fisik lokal—musik dan efek sintetis sederhana dari pekerjaan sebelumnya. Tidak ada rekaman maskot atau suara hewan yang tersedia sebagai file lokal.
+
+Tombol **Suara Phoebicubi** membuka halaman MyInstants yang diberikan pengguna: https://www.myinstants.com/en/instant/phoebechubby-89792/. Halaman dibuka pada tab baru setelah tap; audio tidak diunduh atau di-hotlink karena tautan itu adalah halaman web, bukan file audio langsung yang diverifikasi. Link eksternal ini tidak termasuk `audio-manifest.json`, sehingga penghitung rekaman voice-over tetap nol.
 
 Semua runtime audio tersedia pada `games/alphabet-adventure/data/audio-manifest.json`. Path manifest bersifat relatif ke berkas JSON, seluruh file yang tercantum berada di dalam repository. Audio: 22,050 Hz, mono, PCM WAV 16-bit; format browser umum. Musik berdurasi pendek dan berulang; efek hanya nada pendek.
 
