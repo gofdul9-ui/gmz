@@ -7,7 +7,7 @@
 - `js/game-navigation.js` berbagi perilaku tombol kembali/beranda; `css/game-nav.css` mengatur tampilannya.
 - `assets/mascot/expressions/optimized/` menyimpan ekspresi Phoebe WebP yang digunakan kedua game.
 
-Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka di bawah path GitHub Pages `/gmz/`. Pengunjung hanya perlu browser modern; Python/server backend tidak diperlukan. Server statis lokal hanya opsi development. Contoh dengan Node.js: `npx serve .` (atau `python3 -m http.server 8000` bila Python telah tersedia).
+Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka di bawah path GitHub Pages `/gmz/`. Kedua Canvas menyesuaikan area portrait ponsel dan world width landscape agar mengisi layar PC tanpa letterbox besar. Pointer Events mendukung sentuhan, mouse, dan trackpad; keyboard bukan syarat bermain. Pengunjung hanya perlu browser modern; Python/server backend tidak diperlukan. Server statis lokal hanya opsi development. Contoh dengan Node.js: `npx serve .` (atau `python3 -m http.server 8000` bila Python telah tersedia).
 
 ## Balloon Adventure
 
@@ -15,7 +15,7 @@ Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka d
 - `js/phoebe.js`: ekspresi, lambaian, animasi naik/melayang/jatuh dan mendarat.
 - `js/balloon.js`, `js/interaction.js`, `js/scene.js`: objek balon, input ramah sentuhan, dan gambar taman.
 - Phoebe ikut misi mengumpulkan balon bintang; progres tampil pada HUD. Saat misi selesai, Phoebe terbang dan merayakan. Ekspresi kaget, gerak membesar, halo bintang, dan efek audio lokal menandai momen penting.
-- Tantangan naik bertahap tanpa hitung mundur, penalti, atau game-over.
+- Kecepatan balon naik per putaran dan bom busa hadir sebagai pengalih yang aman: hanya puff gelembung, tidak mengurangi progres. Tidak ada hitung mundur, penalti, atau game-over.
 
 ## Feeding Time
 

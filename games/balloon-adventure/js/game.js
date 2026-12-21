@@ -40,17 +40,23 @@ let lastGroupVoice = 0;
 let lastBumpSound = 0;
 let lastMovedCount = 0;
 let poppedCount = 0;
+let balloonSpawnCount = 0;
 let starProgress = 0;
 let starGoal = 3;
 let lastRideAt = -Infinity;
 let rideAnimation = null;
 
-function makeLayout(worldHeight) {
+function makeLayout(worldHeight, worldWidth = 432) {
   return {
-    width: 432,
+    width: worldWidth,
     height: worldHeight,
-    bounds: { left: 20, right: 412, top: 68, bottom: worldHeight - 225 },
-    phoebe: { x: 136, y: worldHeight - 155 },
+    bounds: {
+      left: 20,
+      right: worldWidth - 20,
+      top: 68,
+      bottom: worldHeight - 225,
+    },
+    phoebe: { x: Math.max(136, worldWidth * 0.16), y: worldHeight - 155 },
   };
 }
 
@@ -66,19 +72,35 @@ function resize() {
   if (width < height) {
     scale = width / 432;
     offsetX = 0;
-    layout = makeLayout(height / scale);
+    layout = makeLayout(height / scale, 432);
   } else {
-    scale = Math.min(width / 432, height / 768);
-    offsetX = (width - 432 * scale) / 2;
-    layout = makeLayout(768);
+    scale = height / 768;
+    offsetX = 0;
+    layout = makeLayout(768, width / scale);
   }
 
   if (oldLayout) {
-    const ratio = layout.height / oldLayout.height;
+    const ratioX = layout.width / oldLayout.width;
+    const ratioY = layout.height / oldLayout.height;
     [...balloons, ...particles, ...wind, ...butterflies].forEach((item) => {
-      item.y *= ratio;
-      if (item.vy) item.vy *= ratio;
+      item.x *= ratioX;
+      item.y *= ratioY;
+      if (item.vx) item.vx *= ratioX;
+      if (item.vy) item.vy *= ratioY;
     });
+    if (rideAnimation) {
+      rideAnimation.baseX *= ratioX;
+      rideAnimation.x *= ratioX;
+      rideAnimation.baseY *= ratioY;
+      rideAnimation.y *= ratioY;
+      if (rideAnimation.balloon) {
+        rideAnimation.balloon.x *= ratioX;
+        rideAnimation.balloon.y *= ratioY;
+      }
+    }
+  } else {
+    butterflies[0].x = layout.width * 0.66;
+    butterflies[1].x = layout.width * 0.84;
   }
 }
 
@@ -100,6 +122,9 @@ function spawnBalloon(point, kind = randomKind()) {
     (balloon) => balloon.kind === "star" && !balloon.popped,
   );
   if (starProgress < starGoal && !starIsWaiting) kind = "star";
+  else if (balloonSpawnCount > 0 && balloonSpawnCount % 5 === 0)
+    kind = "bomb";
+  balloonSpawnCount += 1;
   if (balloons.length >= MAX_BALLOONS) {
     const oldest = balloons.findIndex((balloon) => !balloon.popped);
     balloons.splice(oldest >= 0 ? oldest : 0, 1);
@@ -164,14 +189,16 @@ function popEffects(balloon) {
   const particleKind =
     balloon.kind === "heart"
       ? "heart"
-      : balloon.kind === "bubble"
+      : balloon.kind === "bubble" || balloon.kind === "bomb"
         ? "bubble"
         : "star";
   const colors =
     balloon.kind === "rainbow"
       ? ["#ff8194", "#ffbd62", "#ffe681", "#86d69c", "#72c9ee", "#aa90e8"]
-      : BURST_COLORS;
-  const count = balloon.kind === "bubble" ? 10 : 13;
+      : balloon.kind === "bomb"
+        ? ["#ded6ff", "#fff1a7", "#c6efff", "#f6d4e6"]
+        : BURST_COLORS;
+  const count = balloon.kind === "bubble" || balloon.kind === "bomb" ? 10 : 13;
   for (let i = 0; i < count; i += 1) {
     const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
     const speed = 22 + Math.random() * 48;
@@ -192,6 +219,7 @@ function popEffects(balloon) {
     heart: "heart",
     rainbow: "rainbow",
     bubble: "bubble",
+    bomb: "bubble",
   }[balloon.kind];
   audio.playSfx("boing");
   audio.playSfx("pop");
@@ -357,6 +385,10 @@ function onTap(screenX, screenY) {
         screenStatus.textContent = `Phoebe kaget senang! ${starProgress} dari ${starGoal} bintang terkumpul.`;
       }
       updateQuestProgress();
+    } else if (nearest.kind === "bomb") {
+      phoebe.surprise();
+      screenStatus.textContent =
+        "Bom busa meletus lembut jadi gelembung. Bintangmu tetap aman!";
     } else if (poppedCount % 4 === 0) {
       startPhoebeRide();
     }
@@ -433,18 +465,20 @@ resize();
 
 // A small, calm handful of balloons is already floating when the page opens.
 [
-  [218, layout.height * 0.39, "star"],
-  [306, layout.height * 0.32, "plain"],
-  [359, layout.height * 0.48, "plain"],
-  [250, layout.height * 0.55, "plain"],
-  [329, layout.height * 0.61, "plain"],
+  [layout.width * 0.5, layout.height * 0.39, "star"],
+  [layout.width * 0.7, layout.height * 0.32, "plain"],
+  [layout.width * 0.84, layout.height * 0.48, "plain"],
+  [layout.width * 0.58, layout.height * 0.55, "plain"],
+  [layout.width * 0.77, layout.height * 0.61, "plain"],
 ].forEach(([x, y, kind]) => spawnBalloon({ x, y }, kind));
 updateQuestProgress();
 
 function update(dt) {
   time += dt;
+  const speedScale = Math.min(1.72, 1.28 + (starGoal - 3) * 0.2);
   for (let i = balloons.length - 1; i >= 0; i -= 1) {
-    if (balloons[i].update(dt, time, layout.bounds)) balloons.splice(i, 1);
+    if (balloons[i].update(dt, time, layout.bounds, speedScale))
+      balloons.splice(i, 1);
   }
   const contacts = resolveBalloonCollisions(balloons, layout.bounds);
   if (contacts > 0 && time - lastBumpSound > 2.1) {
@@ -469,8 +503,8 @@ function update(dt) {
   for (const bug of butterflies) {
     bug.x += Math.sin(time * 0.72 + bug.phase) * bug.speed * dt;
     bug.y += Math.cos(time * 0.9 + bug.phase) * 5 * dt;
-    if (bug.x > 448) bug.x = -16;
-    if (bug.x < -18) bug.x = 446;
+    if (bug.x > layout.width + 16) bug.x = -16;
+    if (bug.x < -18) bug.x = layout.width + 16;
   }
   for (let i = particles.length - 1; i >= 0; i -= 1) {
     if (particles[i].age >= particles[i].life) particles.splice(i, 1);

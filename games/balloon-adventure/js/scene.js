@@ -175,15 +175,16 @@ export function drawGarden(
   rideBalloon = null,
 ) {
   const h = layout.height;
+  const w = layout.width ?? 432;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#aee4ff");
   sky.addColorStop(0.53, "#e6faff");
   sky.addColorStop(1, "#e9f8df");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 432, h);
+  ctx.fillRect(0, 0, w, h);
 
   // Soft sun glow and low-contrast rays, kept calm and non-flashing.
-  const sunX = 352;
+  const sunX = w * 0.82;
   const sunY = h * 0.13;
   const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 83);
   glow.addColorStop(0, "rgba(255,231,164,.48)");
@@ -196,36 +197,59 @@ export function drawGarden(
   ctx.beginPath();
   ctx.arc(sunX, sunY, 25 + Math.sin(time * 0.55) * 1.2, 0, Math.PI * 2);
   ctx.fill();
-  cloud(ctx, 73 + Math.sin(time * 0.1) * 9, h * 0.12, 0.82);
-  cloud(ctx, 235 + Math.sin(time * 0.075 + 1.4) * 12, h * 0.23, 0.58, 0.74);
-  cloud(ctx, 398 + Math.sin(time * 0.06 + 2) * 7, h * 0.08, 0.5, 0.65);
+  cloud(ctx, w * 0.17 + Math.sin(time * 0.1) * 9, h * 0.12, 0.82);
+  cloud(
+    ctx,
+    w * 0.54 + Math.sin(time * 0.075 + 1.4) * 12,
+    h * 0.23,
+    0.58,
+    0.74,
+  );
+  cloud(ctx, w * 0.92 + Math.sin(time * 0.06 + 2) * 7, h * 0.08, 0.5, 0.65);
 
   const horizon = h * 0.61;
   ctx.fillStyle = "#bbe9bd";
   ctx.beginPath();
   ctx.moveTo(0, horizon + 10);
-  ctx.quadraticCurveTo(100, horizon - 53, 210, horizon + 5);
-  ctx.quadraticCurveTo(322, horizon - 41, 432, horizon - 3);
-  ctx.lineTo(432, h);
+  for (let i = 0; i < 6; i += 1) {
+    const endX = (w * (i + 1)) / 6;
+    const midX = (w * (i + 0.5)) / 6;
+    ctx.quadraticCurveTo(
+      midX,
+      horizon - 38 + (i % 2) * 14,
+      endX,
+      horizon + (i % 2 ? -3 : 8),
+    );
+  }
+  ctx.lineTo(w, h);
   ctx.lineTo(0, h);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = "#94dca8";
   ctx.beginPath();
   ctx.moveTo(0, horizon + 62);
-  ctx.quadraticCurveTo(92, horizon + 4, 196, horizon + 63);
-  ctx.quadraticCurveTo(302, horizon + 19, 432, horizon + 66);
-  ctx.lineTo(432, h);
+  for (let i = 0; i < 5; i += 1) {
+    const endX = (w * (i + 1)) / 5;
+    const midX = (w * (i + 0.5)) / 5;
+    ctx.quadraticCurveTo(
+      midX,
+      horizon + (i % 2 ? 15 : 2),
+      endX,
+      horizon + 62,
+    );
+  }
+  ctx.lineTo(w, h);
   ctx.lineTo(0, h);
   ctx.closePath();
   ctx.fill();
 
-  tree(ctx, 389, horizon + 19, 0.76, time);
-  tree(ctx, 20, horizon + 46, 0.52, time + 2);
-  tree(ctx, 305, horizon + 70, 0.43, time + 4);
+  tree(ctx, w * 0.9, horizon + 19, 0.76, time);
+  tree(ctx, w * 0.05, horizon + 46, 0.52, time + 2);
+  tree(ctx, w * 0.71, horizon + 70, 0.43, time + 4);
 
-  for (let i = 0; i < 10; i += 1) {
-    const x = 14 + i * 46;
+  const grassCount = Math.ceil(w / 46);
+  for (let i = 0; i < grassCount; i += 1) {
+    const x = ((i + 0.3) * w) / grassCount;
     const y = horizon + 94 + Math.sin(time * 1.6 + i * 2) * 3;
     ctx.strokeStyle = "rgba(63,151,93,.57)";
     ctx.lineWidth = 1.8;
@@ -239,12 +263,12 @@ export function drawGarden(
 
   const flowerY = horizon + 55;
   const flowers = [
-    [22, 9, "#ff93a7"],
-    [176, 7, "#ffe89b"],
-    [267, 8, "#c4a3f5"],
-    [411, 8, "#ffb8d0"],
-    [349, 6, "#fff1a5"],
-    [111, 6, "#ffb2b4"],
+    [w * 0.05, 9, "#ff93a7"],
+    [w * 0.41, 7, "#ffe89b"],
+    [w * 0.62, 8, "#c4a3f5"],
+    [w * 0.95, 8, "#ffb8d0"],
+    [w * 0.81, 6, "#fff1a5"],
+    [w * 0.26, 6, "#ffb2b4"],
   ];
   flowers.forEach(([x, size, color], index) =>
     flower(ctx, x, flowerY + (index % 2) * 25, size, color, time),

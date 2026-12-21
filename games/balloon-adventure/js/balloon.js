@@ -55,7 +55,12 @@ export class Balloon {
     this.y = y;
     this.kind = kind;
     this.colorIndex = colorIndex % RAINBOW.length;
-    this.color = kind === "rainbow" ? null : RAINBOW[this.colorIndex];
+    this.color =
+      kind === "rainbow"
+        ? null
+        : kind === "bomb"
+          ? "#827bb8"
+          : RAINBOW[this.colorIndex];
     this.radius = 21 + Math.random() * 8;
     this.vx = (Math.random() - 0.5) * 8;
     this.vy = -12 - Math.random() * 7;
@@ -75,20 +80,24 @@ export class Balloon {
     return true;
   }
 
-  update(dt, time, bounds) {
+  update(dt, time, bounds, speedScale = 1) {
     this.age += dt;
-    this.phase += dt * 1.4;
+    this.phase += dt * (1.4 + (speedScale - 1) * 0.5);
     this.spawnScale = Math.min(1, this.spawnScale + dt * 2.7);
     if (this.popped) {
       this.popAge += dt;
       return this.popAge > 0.34;
     }
 
-    const breeze = Math.sin(time * 0.42 + this.stringSeed) * 5;
-    this.vx += (breeze - this.vx * 0.9) * dt;
-    this.vy += (-this.lift - this.vy) * Math.min(1, dt * 1.25);
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
+    const breeze =
+      Math.sin(time * (0.42 + speedScale * 0.08) + this.stringSeed) *
+      (5 + speedScale * 2);
+    this.vx += (breeze - this.vx * 0.9) * dt * speedScale;
+    this.vy +=
+      (-this.lift * speedScale - this.vy) *
+      Math.min(1, dt * 1.25 * speedScale);
+    this.x += this.vx * dt * speedScale;
+    this.y += this.vy * dt * speedScale;
     if (this.x < bounds.left + this.radius) {
       this.x = bounds.left + this.radius;
       this.vx = Math.abs(this.vx) * 0.42;
@@ -163,6 +172,10 @@ export class Balloon {
       balloonFill.addColorStop(0, "rgba(255,255,255,.67)");
       balloonFill.addColorStop(0.44, "rgba(171,233,255,.29)");
       balloonFill.addColorStop(1, "rgba(215,190,255,.47)");
+    } else if (this.kind === "bomb") {
+      balloonFill.addColorStop(0, "#c3b8ef");
+      balloonFill.addColorStop(0.48, "#9589cc");
+      balloonFill.addColorStop(1, "#736ba9");
     } else {
       balloonFill.addColorStop(0, this.#lighten(this.color, 34));
       balloonFill.addColorStop(0.48, this.color);
@@ -226,6 +239,27 @@ export class Balloon {
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(this.radius * 0.18, 2, this.radius * 0.31, 0.3, 2.3);
+      ctx.stroke();
+    } else if (this.kind === "bomb") {
+      ctx.strokeStyle = "#765d69";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3, -this.radius * 0.82);
+      ctx.quadraticCurveTo(-11, -this.radius - 8, -5, -this.radius - 14);
+      ctx.stroke();
+      ctx.fillStyle = "#ffe795";
+      drawStar(ctx, -5, -this.radius - 16, 4.5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.86)";
+      ctx.beginPath();
+      ctx.arc(-7, 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(7, 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#5e567f";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 8, 4.5, 0.12, Math.PI - 0.12);
       ctx.stroke();
     }
     ctx.restore();
