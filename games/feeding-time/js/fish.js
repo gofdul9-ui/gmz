@@ -15,6 +15,7 @@ export class Fish {
     this.nextWander = 0;
     this.vx = 0;
     this.vy = 0;
+    this.cheerTime = 0;
   }
 
   feed(food) {
@@ -49,9 +50,14 @@ export class Fish {
     this.stateTime = 0;
   }
 
+  celebrate() {
+    this.cheerTime = 1.35;
+  }
+
   update(dt, now, bounds) {
     this.phase += dt * (this.state === "full" ? 1.3 : 2.1);
     this.stateTime += dt;
+    this.cheerTime = Math.max(0, this.cheerTime - dt);
     let targetX = this.homeX + Math.sin(now * 0.43 + this.id) * 35;
     let targetY = this.homeY + Math.sin(now * 0.72 + this.phase) * 11;
     let speed = this.state === "full" ? 26 : 34;
@@ -109,6 +115,7 @@ export class Fish {
       : 0.18 + Math.max(0, Math.sin(this.phase * 0.6)) * 0.18;
     ctx.save();
     ctx.translate(this.x, this.y + bob);
+    if (this.cheerTime > 0) ctx.rotate(Math.sin(now * 13 + this.id) * 0.16);
     ctx.scale(facing * this.size, this.size);
 
     // Tail and fins sway gently while the rounded body stays easy to read.
