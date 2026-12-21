@@ -1,5 +1,5 @@
 import { GameAudio } from "./audio.js";
-import { createFishSchool } from "./fish.js";
+import { createFish, createFishSchool, FISH_POPULATION } from "./fish.js";
 import { Interaction } from "./interaction.js";
 import { Phoebe } from "./phoebe.js";
 import { createLayout, drawScene, isWaterPoint } from "./scene.js";
@@ -13,6 +13,7 @@ const soundToggle = document.querySelector("[data-game-sound]");
 const audio = new GameAudio();
 const phoebe = new Phoebe();
 const fish = [];
+const respawnQueue = [];
 const foods = [];
 const fedFishThisRound = new Set();
 const ripples = [];
@@ -154,10 +155,10 @@ function addFood(point) {
 
 function updateQuestProgress() {
   if (!questProgress) return;
-  questProgress.textContent = `${fedFishThisRound.size} / ${fish.length} ikan`;
+  questProgress.textContent = `${fedFishThisRound.size} / ${FISH_POPULATION} ikan`;
   questProgress.setAttribute(
     "aria-label",
-    `${fedFishThisRound.size} dari ${fish.length} ikan sudah makan`,
+    `${fedFishThisRound.size} dari ${FISH_POPULATION} ikan sudah makan`,
   );
 }
 
@@ -288,8 +289,31 @@ function update(dt) {
     }
   }
 
+  const departedFish = [];
   for (const swimmer of fish) {
     const result = swimmer.update(dt, gameTime, layout.bounds);
+    if (result === "died") {
+      fedFishThisRound.delete(swimmer.id);
+      const abandonedFood = foods.find((food) => food.fish === swimmer);
+      if (abandonedFood) {
+        abandonedFood.fish = null;
+        abandonedFood.eaten = true;
+      }
+      updateQuestProgress();
+      status.textContent = "Seekor ikan terlalu lama kelaparan. Jangan khawatir, ia akan kembali setelah beristirahat.";
+      for (let i = 0; i < 4; i += 1)
+        addBubble(
+          swimmer.x + (Math.random() - 0.5) * 22,
+          swimmer.y,
+          2.4 + Math.random() * 2,
+          1.5,
+        );
+      continue;
+    }
+    if (result === "gone") {
+      departedFish.push(swimmer);
+      continue;
+    }
     if (result === "ate") {
       const servedFood = foods.find(
         (food) => food.fish === swimmer && !food.eaten,
@@ -299,7 +323,7 @@ function update(dt) {
       }
       if (!fedFishThisRound.has(swimmer.id))
         fedFishThisRound.add(swimmer.id);
-      const roundComplete = fedFishThisRound.size >= fish.length;
+      const roundComplete = fedFishThisRound.size >= FISH_POPULATION;
       if (roundComplete) fedFishThisRound.clear();
       updateQuestProgress();
       for (let i = 0; i < 4; i += 1) {
@@ -332,8 +356,25 @@ function update(dt) {
       } else {
         phoebe.surprise();
         moodUntil = gameTime + 2.7;
-        status.textContent = `${fedFishThisRound.size} dari ${fish.length} ikan sudah makan.`;
+        status.textContent = `${fedFishThisRound.size} dari ${FISH_POPULATION} ikan sudah makan.`;
       }
+    }
+  }
+
+  for (const swimmer of departedFish) {
+    const index = fish.indexOf(swimmer);
+    if (index !== -1) fish.splice(index, 1);
+    respawnQueue.push({ id: swimmer.id, dueAt: gameTime + 6 });
+  }
+  for (let index = respawnQueue.length - 1; index >= 0; index -= 1) {
+    const waiting = respawnQueue[index];
+    if (
+      waiting.dueAt <= gameTime &&
+      !fish.some((swimmer) => swimmer.id === waiting.id)
+    ) {
+      fish.push(createFish(layout, waiting.id, "hungry"));
+      respawnQueue.splice(index, 1);
+      status.textContent = "Seekor ikan kembali ke kolam setelah beristirahat. Beri camilan agar tetap sehat!";
     }
   }
 

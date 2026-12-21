@@ -173,9 +173,9 @@ export class Balloon {
       balloonFill.addColorStop(0.44, "rgba(171,233,255,.29)");
       balloonFill.addColorStop(1, "rgba(215,190,255,.47)");
     } else if (this.kind === "bomb") {
-      balloonFill.addColorStop(0, "#c3b8ef");
-      balloonFill.addColorStop(0.48, "#9589cc");
-      balloonFill.addColorStop(1, "#736ba9");
+      balloonFill.addColorStop(0, "#65718b");
+      balloonFill.addColorStop(0.48, "#303b55");
+      balloonFill.addColorStop(1, "#151e31");
     } else {
       balloonFill.addColorStop(0, this.#lighten(this.color, 34));
       balloonFill.addColorStop(0.48, this.color);
@@ -183,19 +183,27 @@ export class Balloon {
     }
     ctx.fillStyle = balloonFill;
     ctx.beginPath();
-    ctx.ellipse(
-      0,
-      0,
-      this.radius * 0.86,
-      this.radius * 1.12,
-      -0.06,
-      0,
-      Math.PI * 2,
-    );
+    if (this.kind === "bomb") {
+      ctx.arc(0, 0, this.radius * 0.92, 0, Math.PI * 2);
+    } else {
+      ctx.ellipse(
+        0,
+        0,
+        this.radius * 0.86,
+        this.radius * 1.12,
+        -0.06,
+        0,
+        Math.PI * 2,
+      );
+    }
     ctx.fill();
     ctx.strokeStyle =
-      this.kind === "bubble" ? "rgba(255,255,255,.88)" : "rgba(255,255,255,.5)";
-    ctx.lineWidth = this.kind === "bubble" ? 2.1 : 1;
+      this.kind === "bomb"
+        ? "#ffe37b"
+        : this.kind === "bubble"
+          ? "rgba(255,255,255,.88)"
+          : "rgba(255,255,255,.5)";
+    ctx.lineWidth = this.kind === "bomb" ? 3 : this.kind === "bubble" ? 2.1 : 1;
     ctx.stroke();
 
     // Soft reflected light, never a sharp flash.
@@ -241,26 +249,28 @@ export class Balloon {
       ctx.arc(this.radius * 0.18, 2, this.radius * 0.31, 0.3, 2.3);
       ctx.stroke();
     } else if (this.kind === "bomb") {
-      ctx.strokeStyle = "#765d69";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#e0a15b";
+      ctx.lineWidth = 3;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-3, -this.radius * 0.82);
-      ctx.quadraticCurveTo(-11, -this.radius - 8, -5, -this.radius - 14);
+      ctx.moveTo(-5, -this.radius * 0.82);
+      ctx.quadraticCurveTo(-13, -this.radius - 8, -7, -this.radius - 14);
       ctx.stroke();
-      ctx.fillStyle = "#ffe795";
-      drawStar(ctx, -5, -this.radius - 16, 4.5);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.86)";
+      ctx.fillStyle = "#ff704d";
       ctx.beginPath();
-      ctx.arc(-7, 2, 2.2, 0, Math.PI * 2);
-      ctx.arc(7, 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(-7, -this.radius - 13, 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#5e567f";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 8, 4.5, 0.12, Math.PI - 0.12);
-      ctx.stroke();
+      ctx.fillStyle = "#ffe37b";
+      drawStar(ctx, -7, -this.radius - 13, 3.2);
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `900 ${Math.max(11, this.radius * 0.43)}px system-ui, sans-serif`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#101727";
+      ctx.strokeText("BOM!", 0, 2);
+      ctx.fillStyle = "#ffe37b";
+      ctx.fillText("BOM!", 0, 2);
     }
     ctx.restore();
   }

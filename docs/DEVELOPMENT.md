@@ -22,8 +22,8 @@ Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka d
 - `games/feeding-time/js/game.js`: loop kolam, input sentuh, camilan, ikan dan reaksi Phoebe.
 - `js/fish.js`, `js/phoebe.js`, `js/scene.js`: perilaku ikan, animasi ekspresi, dan gambar kolam.
 - Setiap beberapa camilan, satu camilan bintang memantik reaksi kejutan; saat dimakan, Phoebe dan ikan ikut merayakan.
-- Kolam berisi 20 ikan dengan warna keadaan: terang = kenyang (tidak mengejar makanan), redup = lapar (mengejar perlahan), gelap = sangat lapar (mengejar cepat). Ikan berubah kembali dari kenyang menjadi lapar lalu sangat lapar secara alami.
-- HUD menampilkan progres memberi makan seluruh ikan dan legenda warna. Camilan bintang memberi reaksi kaget; satu putaran lengkap membuat Phoebe dan ikan bergoyang merayakan.
+- Kolam memiliki populasi 20 ikan dengan warna keadaan: terang = kenyang (tidak mengejar makanan), redup = lapar (mengejar perlahan), gelap = sangat lapar (mengejar cepat). Ikan berubah dari kenyang menjadi lapar lalu sangat lapar; jika dibiarkan sangat lapar selama 18 detik, ikan akan mati dan kembali setelah jeda enam detik.
+- HUD menampilkan progres memberi makan seluruh 20 ikan dan legenda warna. Ikan yang mati sementara tidak mengurangi target populasi; camilan bintang memberi reaksi kaget dan satu putaran lengkap membuat Phoebe dan ikan bergoyang merayakan.
 - Interaksi utama berupa sentuhan pada air; game tidak mensyaratkan keyboard, drag presisi, kuis, skor, hitung mundur, atau game-over.
 
 ## Audio dan lisensi
