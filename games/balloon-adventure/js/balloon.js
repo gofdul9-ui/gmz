@@ -61,10 +61,10 @@ export class Balloon {
         : kind === "bomb"
           ? "#827bb8"
           : RAINBOW[this.colorIndex];
-    this.radius = 21 + Math.random() * 8;
-    this.vx = (Math.random() - 0.5) * 8;
-    this.vy = -12 - Math.random() * 7;
-    this.lift = 12 + Math.random() * 7;
+    this.radius = 30 + Math.random() * 10;
+    this.vx = (Math.random() - 0.5) * 11;
+    this.vy = -18 - Math.random() * 8;
+    this.lift = 18 + Math.random() * 9;
     this.age = 0;
     this.phase = Math.random() * Math.PI * 2;
     this.popAge = 0;

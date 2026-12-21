@@ -4,8 +4,8 @@ Situs ini adalah aplikasi web statis: halaman depan hanya menampilkan **Balloon 
 
 ## Permainan
 
-- **Balloon Adventure** — `games/balloon-adventure/index.html`. Misi bintang bertahap dengan balon yang makin cepat per putaran. Bom busa hanya membuat gelembung dan reaksi kaget Phoebe; progres bintang tetap aman.
-- **Feeding Time** — `games/feeding-time/index.html`. Beri camilan kepada semua ikan; camilan bintang dan putaran lengkap memicu reaksi kejutan serta perayaan Phoebe.
+- **Balloon Adventure** — `games/balloon-adventure/index.html`. Sekitar 30–40 balon muncul dan terbang otomatis, semakin cepat per misi. Sentuh bintang untuk maju; bom yang diklik meledak dan menggelapkan taman sejenak tanpa mengurangi progres.
+- **Feeding Time** — `games/feeding-time/index.html`. Kolam berisi 20 ikan lebih besar: ikan terang kenyang, redup mulai lapar, dan gelap sangat lapar sehingga mengejar camilan lebih cepat.
 
 Keduanya punya musik latar, efek suara, kontrol suara, HUD ringkas, dan tata letak responsif untuk ponsel maupun layar PC lebar. Input memakai sentuhan atau mouse. Tidak ada hitung mundur, penalti, atau game-over.
 
