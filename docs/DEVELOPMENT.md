@@ -15,14 +15,15 @@ Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka d
 - `js/phoebe.js`: ekspresi, lambaian, animasi naik/melayang/jatuh dan mendarat.
 - `js/balloon.js`, `js/interaction.js`, `js/scene.js`: objek balon, input ramah sentuhan, dan gambar taman.
 - Phoebe ikut misi mengumpulkan balon bintang; progres tampil pada HUD. Saat misi selesai, Phoebe terbang dan merayakan. Ekspresi kaget, gerak membesar, halo bintang, dan efek audio lokal menandai momen penting.
-- Kecepatan balon naik per putaran dan bom busa hadir sebagai pengalih yang aman: hanya puff gelembung, tidak mengurangi progres. Tidak ada hitung mundur, penalti, atau game-over.
+- Sebanyak 30 balon tersedia saat awal; spawner otomatis menambah hingga target 36 (batas keras 40). Kecepatan naik per misi. Bom meledak saat diklik dan menampilkan overlay gelap yang memudar kembali; bom yang melayang jauh dihapus oleh batas atas. Tidak ada hitung mundur, progres yang hilang, atau game-over.
 
 ## Feeding Time
 
 - `games/feeding-time/js/game.js`: loop kolam, input sentuh, camilan, ikan dan reaksi Phoebe.
 - `js/fish.js`, `js/phoebe.js`, `js/scene.js`: perilaku ikan, animasi ekspresi, dan gambar kolam.
 - Setiap beberapa camilan, satu camilan bintang memantik reaksi kejutan; saat dimakan, Phoebe dan ikan ikut merayakan.
-- HUD menampilkan progres memberi makan semua ikan. Camilan bintang memberi reaksi kaget; satu putaran lengkap membuat Phoebe dan ikan bergoyang merayakan.
+- Kolam berisi 20 ikan dengan warna keadaan: terang = kenyang (tidak mengejar makanan), redup = lapar (mengejar perlahan), gelap = sangat lapar (mengejar cepat). Ikan berubah kembali dari kenyang menjadi lapar lalu sangat lapar secara alami.
+- HUD menampilkan progres memberi makan seluruh ikan dan legenda warna. Camilan bintang memberi reaksi kaget; satu putaran lengkap membuat Phoebe dan ikan bergoyang merayakan.
 - Interaksi utama berupa sentuhan pada air; game tidak mensyaratkan keyboard, drag presisi, kuis, skor, hitung mundur, atau game-over.
 
 ## Audio dan lisensi

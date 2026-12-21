@@ -21,7 +21,10 @@ const butterflies = [
   { x: 365, y: 352, speed: 8, phase: 3.1, color: "#a88ee5" },
 ];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const MAX_BALLOONS = 10;
+const MAX_BALLOONS = 40;
+const TARGET_BALLOONS = 36;
+const INITIAL_BALLOONS = 30;
+const AUTO_SPAWN_INTERVAL = 0.82;
 const BURST_COLORS = ["#fff1a7", "#ffb4cd", "#a8e5cf", "#b5c1ff", "#ffd18a"];
 
 let width = window.innerWidth;
@@ -41,6 +44,10 @@ let lastBumpSound = 0;
 let lastMovedCount = 0;
 let poppedCount = 0;
 let balloonSpawnCount = 0;
+let spawnAccumulator = 0;
+let bombDarken = 0;
+let bombDarkenPhase = 0;
+let bombDarkenPause = 0;
 let starProgress = 0;
 let starGoal = 3;
 let lastRideAt = -Infinity;
@@ -122,7 +129,7 @@ function spawnBalloon(point, kind = randomKind()) {
     (balloon) => balloon.kind === "star" && !balloon.popped,
   );
   if (starProgress < starGoal && !starIsWaiting) kind = "star";
-  else if (balloonSpawnCount > 0 && balloonSpawnCount % 5 === 0)
+  else if (balloonSpawnCount > 0 && balloonSpawnCount % 9 === 0)
     kind = "bomb";
   balloonSpawnCount += 1;
   if (balloons.length >= MAX_BALLOONS) {
@@ -140,6 +147,43 @@ function spawnBalloon(point, kind = randomKind()) {
   const balloon = new Balloon(nextId++, x, y, kind);
   balloons.push(balloon);
   return balloon;
+}
+
+function spawnAutomaticBalloon() {
+  const activeCount = balloons.reduce(
+    (count, balloon) => count + (balloon.popped ? 0 : 1),
+    0,
+  );
+  if (activeCount >= TARGET_BALLOONS) return;
+  const spawnWidth = Math.max(
+    1,
+    layout.bounds.right - layout.bounds.left - 64,
+  );
+  const x = layout.bounds.left + 32 + Math.random() * spawnWidth;
+  const y = layout.bounds.bottom - 16 - Math.random() * 62;
+  spawnBalloon({ x, y });
+}
+
+function startBombEffect() {
+  bombDarkenPhase = 1;
+  bombDarkenPause = 0;
+}
+
+function updateBombEffect(dt) {
+  if (bombDarkenPhase === 1) {
+    const maxDarken = reducedMotion ? 0.32 : 0.56;
+    bombDarken = Math.min(maxDarken, bombDarken + dt * 2.2);
+    if (bombDarken >= maxDarken) {
+      bombDarkenPhase = 2;
+      bombDarkenPause = 0.24;
+    }
+  } else if (bombDarkenPhase === 2) {
+    bombDarkenPause -= dt;
+    if (bombDarkenPause <= 0) bombDarkenPhase = 3;
+  } else if (bombDarkenPhase === 3) {
+    bombDarken = Math.max(0, bombDarken - dt * 0.72);
+    if (bombDarken === 0) bombDarkenPhase = 0;
+  }
 }
 
 function addParticle(x, y, kind, color, size, vx, vy, life = 0.75) {
@@ -387,20 +431,19 @@ function onTap(screenX, screenY) {
       updateQuestProgress();
     } else if (nearest.kind === "bomb") {
       phoebe.surprise();
+      startBombEffect();
       screenStatus.textContent =
-        "Bom busa meletus lembut jadi gelembung. Bintangmu tetap aman!";
+        "Bom meledak dan menggelapkan taman sebentar. Bintangmu tetap aman!";
     } else if (poppedCount % 4 === 0) {
       startPhoebeRide();
     }
     return;
   }
 
-  const balloon = spawnBalloon(point);
-  audio.playSfx("appear");
-  audio.playSfx("whoosh");
   phoebe.setMood("curious");
-  phoebe.lookAt(balloon.x, balloon.y, layout);
+  phoebe.lookAt(point.x, point.y, layout);
   moodUntil = time + 1.25;
+  screenStatus.textContent = "Balon datang sendiri. Sentuh balon yang ingin dimainkan.";
 }
 
 function onSwipe(screenX, screenY, dx, dy) {
@@ -463,19 +506,37 @@ window.addEventListener("resize", resize, { passive: true });
 window.addEventListener("orientationchange", resize, { passive: true });
 resize();
 
-// A small, calm handful of balloons is already floating when the page opens.
-[
-  [layout.width * 0.5, layout.height * 0.39, "star"],
-  [layout.width * 0.7, layout.height * 0.32, "plain"],
-  [layout.width * 0.84, layout.height * 0.48, "plain"],
-  [layout.width * 0.58, layout.height * 0.55, "plain"],
-  [layout.width * 0.77, layout.height * 0.61, "plain"],
-].forEach(([x, y, kind]) => spawnBalloon({ x, y }, kind));
+// A full garden is ready immediately; more balloons drift in automatically.
+for (let i = 0; i < INITIAL_BALLOONS; i += 1) {
+  const x =
+    layout.bounds.left +
+    38 +
+    Math.random() * Math.max(1, layout.width - 76);
+  const y =
+    layout.bounds.top +
+    56 +
+    Math.random() * Math.max(1, layout.bounds.bottom - layout.bounds.top - 100);
+  spawnBalloon({ x, y }, i === 0 ? "star" : randomKind());
+}
 updateQuestProgress();
 
 function update(dt) {
   time += dt;
-  const speedScale = Math.min(1.72, 1.28 + (starGoal - 3) * 0.2);
+  updateBombEffect(dt);
+  const activeCount = balloons.reduce(
+    (count, balloon) => count + (balloon.popped ? 0 : 1),
+    0,
+  );
+  if (activeCount < TARGET_BALLOONS) {
+    spawnAccumulator += dt;
+    if (spawnAccumulator >= AUTO_SPAWN_INTERVAL) {
+      spawnAccumulator = 0;
+      spawnAutomaticBalloon();
+    }
+  } else {
+    spawnAccumulator = 0;
+  }
+  const speedScale = Math.min(2.25, 1.75 + (starGoal - 3) * 0.25);
   for (let i = balloons.length - 1; i >= 0; i -= 1) {
     if (balloons[i].update(dt, time, layout.bounds, speedScale))
       balloons.splice(i, 1);
@@ -543,6 +604,10 @@ function render(now) {
     rideAnimation?.balloon,
   );
   ctx.restore();
+  if (bombDarken > 0) {
+    ctx.fillStyle = `rgba(23, 29, 48, ${bombDarken})`;
+    ctx.fillRect(0, 0, width, height);
+  }
 }
 
 function frame(timestamp) {

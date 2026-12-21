@@ -81,6 +81,32 @@
   letter-spacing: .025em;
   white-space: nowrap;
 }
+.fish-state-legend {
+  position: fixed;
+  z-index: 19;
+  top: calc(max(10px, env(safe-area-inset-top)) + 76px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  border: 1px solid #ffffffd9;
+  border-radius: 999px;
+  color: #52677d;
+  background: #fafff0dc;
+  box-shadow: 0 4px 12px #3b56751a;
+  font: 800 9px/1 ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fish-state-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.fish-state-legend__dot { width: 8px; height: 8px; border-radius: 50%; }
+.fish-state-legend__dot--full { background: #ffad91; box-shadow: 0 0 0 2px #ffe0c8; }
+.fish-state-legend__dot--hungry { background: #8f99a5; }
+.fish-state-legend__dot--starving { background: #29394d; }
 @media (min-width: 800px) {
   .game-hud {
     top: max(16px, env(safe-area-inset-top));
@@ -95,6 +121,11 @@
   .game-hud__goal { margin-top: 4px; font-size: 14px; }
   .game-hud__progress { margin-top: 5px; font-size: 11px; }
   .game-hud__actions { gap: 8px; }
+  .fish-state-legend {
+    top: calc(max(16px, env(safe-area-inset-top)) + 84px);
+    gap: 12px;
+    font-size: 10px;
+  }
 }
 @media (max-width: 390px) {
   .game-hud { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 6px; }

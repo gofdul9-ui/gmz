@@ -1,5 +1,5 @@
 import { GameAudio } from "./audio.js";
-import { Fish } from "./fish.js";
+import { createFishSchool } from "./fish.js";
 import { Interaction } from "./interaction.js";
 import { Phoebe } from "./phoebe.js";
 import { createLayout, drawScene, isWaterPoint } from "./scene.js";
@@ -75,13 +75,7 @@ function resize() {
           layout.water.cy + (item.targetY - oldLayout.water.cy) * ratioY;
     }
   } else if (!fish.length) {
-    const { cx, cy, rx, ry } = layout.water;
-    fish.push(
-      new Fish(0, cx, cy - ry * 0.41, "#ff9e9d", "#ef768b", 1.0),
-      new Fish(1, cx + rx * 0.45, cy - ry * 0.1, "#ffc26e", "#f3a14f", 0.91),
-      new Fish(2, cx - rx * 0.16, cy + ry * 0.33, "#a68be9", "#806acb", 0.86),
-      new Fish(3, cx + rx * 0.55, cy + ry * 0.42, "#72d0bd", "#4db3a7", 0.82),
-    );
+    fish.push(...createFishSchool(layout));
   }
 }
 
@@ -146,7 +140,10 @@ function addFood(point) {
   addRipple(food.x, food.targetY, "#ffffff", 0.72);
 
   const hungry = fish
-    .filter((swimmer) => swimmer.state === "hungry")
+    .filter(
+      (swimmer) =>
+        swimmer.state === "hungry" || swimmer.state === "starving",
+    )
     .sort(
       (a, b) =>
         Math.hypot(a.x - food.x, a.y - food.targetY) -
@@ -368,7 +365,10 @@ function update(dt) {
     const hungryForAWhile =
       !anyFullFish &&
       started &&
-      fish.some((swimmer) => swimmer.state === "hungry") &&
+      fish.some(
+        (swimmer) =>
+          swimmer.state === "hungry" || swimmer.state === "starving",
+      ) &&
       gameTime > 6;
     phoebe.setMood(
       activeMeal ? "surprised" : hungryForAWhile ? "curious" : "happy",

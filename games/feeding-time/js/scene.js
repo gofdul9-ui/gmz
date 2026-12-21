@@ -251,7 +251,6 @@ export function drawScene(
   );
   drawGround(ctx, layout, now);
   drawWater(ctx, layout, now);
-  phoebe.draw(ctx, now, layout);
 
   ctx.save();
   const { cx, cy, rx, ry } = layout.water;
@@ -387,4 +386,5 @@ export function drawScene(
     ctx.arc(x, y, 2.2 + (i % 2), 0, Math.PI * 2);
     ctx.fill();
   }
+  phoebe.draw(ctx, now, layout);
 }

@@ -31,7 +31,7 @@
       <div class="game-hud__mission" aria-live="polite">
         <span class="game-hud__title">Feeding Time</span>
         <strong class="game-hud__goal" id="quest-goal">Beri makan semua ikan</strong>
-        <span class="game-hud__progress" id="quest-progress">0 / 4 ikan</span>
+        <span class="game-hud__progress" id="quest-progress">0 / 20 ikan</span>
       </div>
       <div class="game-hud__actions">
         <button
@@ -48,10 +48,15 @@
         >⌂</a>
       </div>
     </header>
+    <div class="fish-state-legend" aria-label="Warna ikan: terang berarti kenyang, redup berarti mulai lapar, gelap berarti sangat lapar">
+      <span><i class="fish-state-legend__dot fish-state-legend__dot--full"></i>Kenyang</span>
+      <span><i class="fish-state-legend__dot fish-state-legend__dot--hungry"></i>Mulai lapar</span>
+      <span><i class="fish-state-legend__dot fish-state-legend__dot--starving"></i>Sangat lapar</span>
+    </div>
     <main id="game" aria-label="Phoebe Chubby: Feeding Time!">
       <canvas
         id="pond"
-        aria-label="Kolam ikan interaktif untuk sentuhan dan mouse. Klik atau sentuh air untuk memberi camilan kepada ikan, lalu usap atau seret untuk membuat riak."
+        aria-label="Kolam ikan interaktif untuk sentuhan dan mouse. Ada 20 ikan: warna terang berarti kenyang, warna redup mulai lapar, dan warna gelap sangat lapar serta mengejar camilan lebih cepat. Klik atau sentuh kolam untuk memberi camilan."
       ></canvas>
       <p class="sr-only" id="screen-status" aria-live="polite">
         Kolam bermain siap.
