@@ -75,6 +75,11 @@ export class Fish {
     this.stateTime += dt;
     this.cheerTime = Math.max(0, this.cheerTime - dt);
 
+    if (this.state === "dying") {
+      this.y += dt * 24;
+      return this.stateTime >= 1.1 ? "gone" : null;
+    }
+
     if (this.state === "full" && this.stateTime > 13) {
       this.state = "hungry";
       this.appetite = "hungry";
@@ -83,6 +88,12 @@ export class Fish {
       this.state = "starving";
       this.appetite = "starving";
       this.stateTime = 0;
+    }
+    if (this.state === "starving" && this.stateTime >= 18) {
+      this.state = "dying";
+      this.stateTime = 0;
+      this.target = null;
+      return "died";
     }
 
     let targetX = this.homeX + Math.sin(now * 0.43 + this.id) * (hurry ? 58 : 35);
@@ -140,15 +151,23 @@ export class Fish {
     const colorState =
       this.state === "approach" || this.state === "eating"
         ? this.appetite
-        : this.state;
+        : this.state === "dying"
+          ? "starving"
+          : this.state;
     const bodyColor = tintColor(this.color, colorState);
     const finColor = tintColor(this.accent, colorState);
+    const deathProgress =
+      this.state === "dying" ? Math.min(1, this.stateTime / 1.1) : 0;
+    const deathAlpha = 1 - deathProgress;
     const mouth = eating
       ? 0.8
       : 0.18 + Math.max(0, Math.sin(this.phase * 0.6)) * 0.18;
     ctx.save();
-    ctx.translate(this.x, this.y + bob);
-    if (this.cheerTime > 0) ctx.rotate(Math.sin(now * 13 + this.id) * 0.16);
+    ctx.globalAlpha = deathAlpha;
+    ctx.translate(this.x, this.y + bob + deathProgress * 22);
+    if (this.state === "dying") ctx.rotate(deathProgress * 0.8);
+    else if (this.cheerTime > 0)
+      ctx.rotate(Math.sin(now * 13 + this.id) * 0.16);
     ctx.scale(facing * this.size, this.size);
 
     const tailWag = Math.sin(this.phase * 1.5) * 6;
@@ -170,11 +189,11 @@ export class Fish {
     ctx.quadraticCurveTo(5, -29, 14, -17);
     ctx.quadraticCurveTo(8, -11, -3, -16);
     ctx.fill();
-    ctx.globalAlpha = 0.62;
+    ctx.globalAlpha = deathAlpha * 0.62;
     ctx.beginPath();
     ctx.ellipse(1, 14, 13, 4, 0.15, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = deathAlpha;
 
     ctx.fillStyle = "rgba(255,255,255,.55)";
     ctx.beginPath();
@@ -189,11 +208,11 @@ export class Fish {
     ctx.arc(19, -5, 2.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#f48e9c";
-    ctx.globalAlpha = 0.68;
+    ctx.globalAlpha = deathAlpha * 0.68;
     ctx.beginPath();
     ctx.ellipse(14, 5, 5, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = deathAlpha;
 
     ctx.strokeStyle = "#385267";
     ctx.lineWidth = 2.2;
@@ -202,7 +221,7 @@ export class Fish {
     ctx.stroke();
     if (this.cheerTime > 0) {
       const sparkleAlpha = Math.min(1, this.cheerTime / 0.45);
-      ctx.globalAlpha = sparkleAlpha;
+      ctx.globalAlpha = deathAlpha * sparkleAlpha;
       ctx.fillStyle = "#fff1a7";
       ctx.font = "12px sans-serif";
       ctx.fillText("✦", -14, -27 - Math.sin(now * 10 + this.id) * 3);
@@ -212,30 +231,32 @@ export class Fish {
   }
 }
 
-export function createFishSchool(layout) {
+export const FISH_POPULATION = 20;
+const FISH_PALETTES = [
+  ["#ff9e9d", "#ef768b"],
+  ["#ffc26e", "#f3a14f"],
+  ["#a68be9", "#806acb"],
+  ["#72d0bd", "#4db3a7"],
+  ["#76bdf0", "#5c98d5"],
+];
+
+export function createFish(layout, index, initialState = "hungry") {
   const { cx, cy, rx, ry } = layout.water;
-  const palettes = [
-    ["#ff9e9d", "#ef768b"],
-    ["#ffc26e", "#f3a14f"],
-    ["#a68be9", "#806acb"],
-    ["#72d0bd", "#4db3a7"],
-    ["#76bdf0", "#5c98d5"],
-  ];
   const columns = 5;
-  const rows = 4;
-  return Array.from({ length: columns * rows }, (_, index) => {
-    const column = index % columns;
-    const row = Math.floor(index / columns);
-    const x = cx - rx * 0.66 + (column / (columns - 1)) * rx * 1.32;
-    const y = cy - ry * 0.6 + (row / (rows - 1)) * ry * 1.2;
-    const [color, accent] = palettes[index % palettes.length];
-    const appetite =
-      index % 5 === 0
-        ? "full"
-        : index % 5 < 3
-          ? "hungry"
-          : "starving";
-    const size = 0.9 + (index % 3) * 0.08;
-    return new Fish(index, x, y, color, accent, size, appetite);
+  const rows = Math.ceil(FISH_POPULATION / columns);
+  const column = index % columns;
+  const row = Math.floor(index / columns);
+  const x = cx - rx * 0.66 + (column / (columns - 1)) * rx * 1.32;
+  const y = cy - ry * 0.6 + (row / (rows - 1)) * ry * 1.2;
+  const [color, accent] = FISH_PALETTES[index % FISH_PALETTES.length];
+  const size = 0.9 + (index % 3) * 0.08;
+  return new Fish(index, x, y, color, accent, size, initialState);
+}
+
+export function createFishSchool(layout) {
+  return Array.from({ length: FISH_POPULATION }, (_, index) => {
+    const initialState =
+      index % 5 === 0 ? "full" : index % 5 < 3 ? "hungry" : "starving";
+    return createFish(layout, index, initialState);
   });
 }
