@@ -2,7 +2,7 @@
 
 ## Entrypoints dan game
 
-- Root `index.html` langsung mengalihkan ke ABC Learning Adventure.
+- Root `index.html` menampilkan halaman pemilih; kartu membuka empat game dari path masing-masing dan tombol kembali browser kembali ke pemilih.
 - `games/abc-learning/` berisi pengalaman literacy A–Z; `js/main.js` mengatur lima aktivitas dan Pointer Events.
 - `games/balloon-adventure/` adalah salinan mandiri Balloon Adventure; modul asli/asset root yang dibuat sebelumnya tetap dipertahankan.
 - `games/feeding-time/` dan `games/alphabet-adventure/` tetap terpisah.

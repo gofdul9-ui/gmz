@@ -1,6 +1,6 @@
 # Phoebe Chubby — Game collection
 
-Root `index.html` langsung mengalihkan ke **Phoebe Chubby: ABC Learning Adventure** (`games/abc-learning/`). Tidak ada halaman menu/Play. Navigasi aktivitas ABC dilakukan dengan swipe horizontal; layar juga bergerak ke aktivitas selanjutnya secara perlahan setelah sekitar 52 detik tanpa sentuhan.
+Root `index.html` membuka halaman pemilih empat game, tanpa redirect otomatis. Pilih kartu **ABC Learning Adventure**, **Balloon Adventure**, **Feeding Time**, atau **Alphabet Adventure** untuk masuk ke game. Tombol kembali browser membawa pengguna ke pemilih. Di dalam ABC, navigasi aktivitas dilakukan dengan swipe horizontal; layar juga bergerak ke aktivitas selanjutnya secara perlahan setelah sekitar 52 detik tanpa sentuhan.
 
 ## Jalankan lokal
 
@@ -12,12 +12,12 @@ Buka `http://localhost:8000/`. Browser harus mendukung ES Modules, Pointer Event
 
 ## Game
 
-- **ABC Learning Adventure**: root `/` atau `games/abc-learning/index.html`. Lima aktivitas: vokal A I U E O, alfabet A–Z, pengenalan fonem, 25 suku kata, dan dua lagu berlirik original.
+- **ABC Learning Adventure**: `games/abc-learning/index.html`. Lima aktivitas: vokal A I U E O, alfabet A–Z, pengenalan fonem, 25 suku kata, dan dua lagu berlirik original.
 - **Balloon Adventure**: `games/balloon-adventure/index.html`.
 - **Feeding Time**: `games/feeding-time/index.html`.
 - **Alphabet Adventure** (game terdahulu): `games/alphabet-adventure/index.html`.
 
-Semua game tetap dalam repository; root hanya memilih ABC sebagai titik awal.
+Semua game tetap dalam repository. Halaman root hanya menjadi pemilih dan masing-masing game memiliki URL/path independen.
 
 ## ABC Learning Adventure
 
