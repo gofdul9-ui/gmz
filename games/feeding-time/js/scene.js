@@ -1,7 +1,12 @@
-export function createLayout(height) {
-  const water = { cx: 216, cy: height * 0.7, rx: 195, ry: height * 0.22 };
+export function createLayout(height, width = 432) {
+  const water = {
+    cx: width / 2,
+    cy: height * 0.7,
+    rx: Math.min(width * 0.46, height * 0.67),
+    ry: height * 0.22,
+  };
   return {
-    width: 432,
+    width,
     height,
     water,
     bounds: {
@@ -10,7 +15,7 @@ export function createLayout(height) {
       top: water.cy - water.ry + 28,
       bottom: water.cy + water.ry - 26,
     },
-    phoebe: { x: 132, y: height * 0.79 },
+    phoebe: { x: Math.max(132, width * 0.16), y: height * 0.79 },
   };
 }
 
@@ -73,28 +78,41 @@ function flower(ctx, x, y, size, color, now) {
 }
 
 function drawGround(ctx, layout, now) {
+  const width = layout.width ?? 432;
   const horizon = layout.height * 0.47;
   ctx.fillStyle = "#a8e1ba";
   ctx.beginPath();
   ctx.moveTo(0, horizon + 34);
-  ctx.bezierCurveTo(80, horizon - 26, 110, horizon + 14, 190, horizon + 6);
-  ctx.bezierCurveTo(280, horizon - 29, 338, horizon + 11, 432, horizon - 8);
-  ctx.lineTo(432, layout.height);
+  for (let i = 0; i < 6; i += 1) {
+    const endX = (width * (i + 1)) / 6;
+    const midX = (width * (i + 0.5)) / 6;
+    ctx.quadraticCurveTo(
+      midX,
+      horizon - 24 + (i % 2) * 18,
+      endX,
+      horizon + (i % 2 ? -8 : 10),
+    );
+  }
+  ctx.lineTo(width, layout.height);
   ctx.lineTo(0, layout.height);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = "#84d2a5";
   ctx.beginPath();
   ctx.moveTo(0, horizon + 79);
-  ctx.quadraticCurveTo(90, horizon + 8, 190, horizon + 75);
-  ctx.quadraticCurveTo(310, horizon + 2, 432, horizon + 70);
-  ctx.lineTo(432, layout.height);
+  for (let i = 0; i < 5; i += 1) {
+    const endX = (width * (i + 1)) / 5;
+    const midX = (width * (i + 0.5)) / 5;
+    ctx.quadraticCurveTo(midX, horizon + (i % 2 ? 5 : 18), endX, horizon + 72);
+  }
+  ctx.lineTo(width, layout.height);
   ctx.lineTo(0, layout.height);
   ctx.closePath();
   ctx.fill();
 
-  for (let i = 0; i < 6; i += 1) {
-    const x = 28 + i * 72;
+  const grassCount = Math.ceil(width / 72);
+  for (let i = 0; i < grassCount; i += 1) {
+    const x = ((i + 0.4) * width) / grassCount;
     const y = horizon + 52 + Math.sin(now + i * 1.3) * 4;
     ctx.strokeStyle = "rgba(74,160,112,.52)";
     ctx.lineWidth = 2;
@@ -198,14 +216,15 @@ export function drawScene(
   foods,
   touchSway = 0,
 ) {
+  const width = layout.width ?? 432;
   const sky = ctx.createLinearGradient(0, 0, 0, layout.height);
   sky.addColorStop(0, "#bfeeff");
   sky.addColorStop(0.45, "#e6faff");
   sky.addColorStop(1, "#e3f8df");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 432, layout.height);
+  ctx.fillRect(0, 0, width, layout.height);
 
-  const sunX = 355;
+  const sunX = width * 0.82;
   const sunY = layout.height * 0.1;
   const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 54);
   sunGlow.addColorStop(0, "rgba(255,232,152,.7)");
@@ -218,8 +237,18 @@ export function drawScene(
   ctx.beginPath();
   ctx.arc(sunX, sunY, 25 + Math.sin(now * 0.8) * 1.3, 0, Math.PI * 2);
   ctx.fill();
-  cloud(ctx, 75 + Math.sin(now * 0.11) * 8, layout.height * 0.12, 0.85);
-  cloud(ctx, 248 + Math.sin(now * 0.08 + 2) * 11, layout.height * 0.2, 0.59);
+  cloud(
+    ctx,
+    width * 0.17 + Math.sin(now * 0.11) * 8,
+    layout.height * 0.12,
+    0.85,
+  );
+  cloud(
+    ctx,
+    width * 0.58 + Math.sin(now * 0.08 + 2) * 11,
+    layout.height * 0.2,
+    0.59,
+  );
   drawGround(ctx, layout, now);
   drawWater(ctx, layout, now);
   phoebe.draw(ctx, now, layout);
@@ -326,9 +355,9 @@ export function drawScene(
   // Lily pads and reeds make the water's edge feel like a little garden.
   ctx.fillStyle = "#50b89d";
   for (const pad of [
-    [318, cy - ry * 0.75, 16],
-    [83, cy + ry * 0.55, 13],
-    [354, cy + ry * 0.47, 11],
+    [cx + rx * 0.53, cy - ry * 0.75, 16],
+    [cx - rx * 0.68, cy + ry * 0.55, 13],
+    [cx + rx * 0.72, cy + ry * 0.47, 11],
   ]) {
     ctx.beginPath();
     ctx.ellipse(
@@ -344,14 +373,14 @@ export function drawScene(
     ctx.closePath();
     ctx.fill();
   }
-  drawPlant(ctx, 30, cy + ry * 0.52, 0.8, now, "#399c91", touchSway);
-  drawPlant(ctx, 405, cy + ry * 0.5, 0.7, now, "#43a78b", -touchSway);
-  flower(ctx, 390, layout.height * 0.5, 9, "#ff93af", now);
-  flower(ctx, 30, layout.height * 0.53, 7, "#fff0a3", now + 1);
+  drawPlant(ctx, width * 0.055, cy + ry * 0.52, 0.8, now, "#399c91", touchSway);
+  drawPlant(ctx, width * 0.945, cy + ry * 0.5, 0.7, now, "#43a78b", -touchSway);
+  flower(ctx, width * 0.9, layout.height * 0.5, 9, "#ff93af", now);
+  flower(ctx, width * 0.07, layout.height * 0.53, 7, "#fff0a3", now + 1);
 
   // A few lazy air bubbles and tiny grass flowers keep the pond alive at rest.
   for (let i = 0; i < 5; i += 1) {
-    const x = 50 + i * 80;
+    const x = (width * (i + 0.5)) / 5;
     const y = layout.height * 0.48 + Math.sin(now * 0.5 + i) * 5;
     ctx.fillStyle = "rgba(255,255,255,.45)";
     ctx.beginPath();

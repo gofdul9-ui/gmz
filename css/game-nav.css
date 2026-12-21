@@ -37,6 +37,7 @@
 .game-hud__actions { display: flex; gap: 6px; }
 .game-hud__mission {
   min-width: 0;
+  pointer-events: auto;
   justify-self: center;
   width: min(100%, 310px);
   padding: 7px 13px 8px;
@@ -79,6 +80,21 @@
   font-weight: 900;
   letter-spacing: .025em;
   white-space: nowrap;
+}
+@media (min-width: 800px) {
+  .game-hud {
+    top: max(16px, env(safe-area-inset-top));
+    left: max(20px, env(safe-area-inset-left));
+    right: max(20px, env(safe-area-inset-right));
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+  .game-hud__button { width: 52px; height: 52px; border-radius: 18px; font-size: 28px; }
+  .game-hud__mission { width: min(100%, 360px); padding: 10px 18px 11px; }
+  .game-hud__title { font-size: 10px; }
+  .game-hud__goal { margin-top: 4px; font-size: 14px; }
+  .game-hud__progress { margin-top: 5px; font-size: 11px; }
+  .game-hud__actions { gap: 8px; }
 }
 @media (max-width: 390px) {
   .game-hud { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 6px; }

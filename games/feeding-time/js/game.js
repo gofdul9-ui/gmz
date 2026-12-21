@@ -48,33 +48,39 @@ function resize() {
   if (viewWidth < viewHeight) {
     scale = viewWidth / 432;
     offsetX = 0;
-    layout = createLayout(viewHeight / scale);
+    layout = createLayout(viewHeight / scale, 432);
   } else {
-    scale = Math.min(viewHeight / 768, viewWidth / 432);
-    offsetX = (viewWidth - 432 * scale) / 2;
-    layout = createLayout(768);
+    scale = viewHeight / 768;
+    offsetX = 0;
+    layout = createLayout(768, viewWidth / scale);
   }
 
   if (fish.length && oldLayout) {
-    const ratio = layout.water.ry / oldLayout.water.ry;
+    const ratioX = layout.water.rx / oldLayout.water.rx;
+    const ratioY = layout.water.ry / oldLayout.water.ry;
     for (const swimmer of fish) {
-      swimmer.y = layout.water.cy + (swimmer.y - oldLayout.water.cy) * ratio;
+      swimmer.x =
+        layout.water.cx + (swimmer.x - oldLayout.water.cx) * ratioX;
+      swimmer.homeX =
+        layout.water.cx + (swimmer.homeX - oldLayout.water.cx) * ratioX;
+      swimmer.y = layout.water.cy + (swimmer.y - oldLayout.water.cy) * ratioY;
       swimmer.homeY =
-        layout.water.cy + (swimmer.homeY - oldLayout.water.cy) * ratio;
+        layout.water.cy + (swimmer.homeY - oldLayout.water.cy) * ratioY;
     }
     for (const item of [...foods, ...bubbles, ...ripples]) {
-      item.y = layout.water.cy + (item.y - oldLayout.water.cy) * ratio;
+      item.x = layout.water.cx + (item.x - oldLayout.water.cx) * ratioX;
+      item.y = layout.water.cy + (item.y - oldLayout.water.cy) * ratioY;
       if ("targetY" in item)
         item.targetY =
-          layout.water.cy + (item.targetY - oldLayout.water.cy) * ratio;
+          layout.water.cy + (item.targetY - oldLayout.water.cy) * ratioY;
     }
   } else if (!fish.length) {
-    const { cy } = layout.water;
+    const { cx, cy, rx, ry } = layout.water;
     fish.push(
-      new Fish(0, 218, cy - 69, "#ff9e9d", "#ef768b", 1.0),
-      new Fish(1, 310, cy - 18, "#ffc26e", "#f3a14f", 0.91),
-      new Fish(2, 203, cy + 56, "#a68be9", "#806acb", 0.86),
-      new Fish(3, 334, cy + 72, "#72d0bd", "#4db3a7", 0.82),
+      new Fish(0, cx, cy - ry * 0.41, "#ff9e9d", "#ef768b", 1.0),
+      new Fish(1, cx + rx * 0.45, cy - ry * 0.1, "#ffc26e", "#f3a14f", 0.91),
+      new Fish(2, cx - rx * 0.16, cy + ry * 0.33, "#a68be9", "#806acb", 0.86),
+      new Fish(3, cx + rx * 0.55, cy + ry * 0.42, "#72d0bd", "#4db3a7", 0.82),
     );
   }
 }
