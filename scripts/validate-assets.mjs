@@ -63,6 +63,48 @@ for (const [category, entries] of Object.entries(manifest)) {
     }
   }
 }
+const feedingEffects = [
+  "water-splash.wav",
+  "soft-pop.wav",
+  "food-plop.wav",
+  "fish-munch.wav",
+  "underwater-bubbles.wav",
+  "happy-bubbles.wav",
+  "water-ripple.wav",
+  "bubble-pop.wav",
+];
+for (const name of feedingEffects) {
+  const relative = `assets/audio/effects/${name}`;
+  const target = path.join(root, relative);
+  try {
+    const data = await readFile(target);
+    if (
+      data.toString("ascii", 0, 4) !== "RIFF" ||
+      data.toString("ascii", 8, 12) !== "WAVE"
+    ) {
+      errors.push(`Invalid WAV header: ${relative}`);
+    } else {
+      found += 1;
+      console.log(`OK      feeding-time SFX: ${relative}`);
+    }
+  } catch {
+    missing += 1;
+    console.log(`MISSING feeding-time SFX: ${relative}`);
+  }
+}
+const localPhoebeVoice = path.join(
+  root,
+  "assets/audio/phoebe/phoebechubby.mp3",
+);
+try {
+  await access(localPhoebeVoice);
+  found += 1;
+  console.log(
+    "OK      local Phoebe voice: assets/audio/phoebe/phoebechubby.mp3",
+  );
+} catch {
+  console.log("MISSING local Phoebe voice: online MP3 fallback is configured");
+}
 const registeredAnimals = new Set(Object.keys(manifest.animals ?? {}));
 const missingAnimals = requiredAnimals.filter(
   (animal) => !registeredAnimals.has(animal),

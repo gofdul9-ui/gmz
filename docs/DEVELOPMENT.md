@@ -1,30 +1,26 @@
 # Panduan development
 
-## Struktur modul
+## Feeding Time architecture
 
-- `game.js`: inisialisasi, perpindahan mode, interaksi dan integrasi modul.
-- `config.js`: path modul/data dan pengaturan kanal audio.
-- `components/audio-manager.js`: pemutaran lokal, preload, loading/error events, volume kanal, mute, prioritas dan musik yang duck saat suara prioritas lebih tinggi.
-- `components/alphabet.js`: render huruf satu per satu dan papan A–Z.
-- `components/navigation.js`: tab, tombol sebelumnya/berikutnya dan swipe horizontal.
-- `components/mascot.js`: memetakan mood ke 12 ekspresi Phoebicubi dan menggunakan SVG fallback.
-- `components/animation.js`: konfeti dan animasi objek.
-- `components/progress.js`: progres pembelajaran via `localStorage`.
-- `data/alphabet.json`: kosakata, emoji, dan ID opsional untuk audio hewan.
-- `data/audio-manifest.json`: hanya path audio lokal yang saat ini benar-benar ada.
+- `index.html`: game langsung berjalan, tanpa pilihan mode/menu.
+- `css/style.css`: viewport penuh dan interaksi touch tanpa scrolling.
+- `js/game.js`: loop frame, layout responsif 9:16, perilaku sandbox dan audio/event wiring.
+- `js/scene.js`: langit, kolam, air, tumbuhan, partikel, serta painter scene Canvas.
+- `js/fish.js`: state ikan `hungry → approach → eating → full → hungry`, gerak lembut dan respons swipe.
+- `js/phoebe.js`: memuat ekspresi lokal transparan, idle bob/blink dan fallback SVG.
+- `js/interaction.js`: Pointer Events dengan pointer capture; tap pendek, swipe, pointercancel, dan context-menu dicegah.
+- `js/audio.js`: musik lokal loop, delapan SFX, satu instance voice Phoebe, volume moderat, cooldown/queue, serta fallback URL remote.
 
-## Menjalankan dan menguji
+## Menjalankan dan memvalidasi
 
-Jalankan server HTTP lokal dari root repository (`python3 -m http.server 8000`) lalu buka beranda. Hindari `file://`, karena browser umumnya memblokir pemuatan ES Modules dan JSON lokal dari origin file. Tidak ada framework, paket npm, atau CDN. Tombol audio maskot adalah tautan eksternal opsional ke halaman MyInstants yang disediakan pengguna; game inti tetap memakai aset lokal dan tombol tersebut memerlukan koneksi internet.
+Dari root jalankan `python3 -m http.server 8000`, lalu buka halaman root. ES Modules membutuhkan HTTP, sehingga `file://` bukan cara uji yang didukung. Tidak ada framework, CDN, font online, atau library eksternal.
 
-Jalankan pemeriksa aset dengan `node scripts/validate-assets.mjs`. Pemeriksaan memvalidasi referensi manifest, header WAV, 12 PNG sumber, 12 WebP runtime, dan SVG fallback. `--strict` mengembalikan status gagal jika rekaman hewan wajib masih belum disediakan, sebagaimana keadaan repository sekarang.
+Jalankan `node scripts/validate-assets.mjs` untuk validasi berkas audio dan gambar. Uji manual di smartphone portrait: tap di berbagai area (juga area di luar kolam), swipe pendek/panjang, putar audio setelah tap pertama, orientasi landscape, dan browser offline. Tes `node --check` dapat memeriksa sintaks tiap modul.
 
-## Aturan audio
+## Audio dan batasan sumber
 
-Panggil `preloadAudio()` saat startup; pemutaran baru diminta sesudah gesture pertama agar aturan autoplay browser dipatuhi. URL manifest di-resolve terhadap URL manifest, bukan origin pihak ketiga. Jangan menambahkan URL remote ke manifest. `playAnimalSound(id)` dan `playVoice(id)` aman ketika berkas tidak ada; event `missing` memungkinkan UI memberi tahu orang tua. Suara dengan prioritas lebih rendah dihentikan saat kanal prioritas lebih tinggi dimainkan; musik latar direndahkan selama voice/hewan aktif. Volume kanal terpisah diatur melalui `setMusicVolume`, `setSFXVolume`, `setVoiceVolume`, dan `setAnimalVolume`.
+SFX dan musik dibaca dari path lokal. Satu MP3 Phoebe online fallback ada di `js/audio.js`; audio elemen dipakai ulang dan suara maskot tidak boleh bertumpuk. Jika file lokal `assets/audio/phoebe/phoebechubby.mp3` tersedia, Audio Manager sudah mencoba file itu terlebih dahulu sebelum menggunakan URL fallback. Untuk distribusi publik, verifikasi izin sumber online dan file lokal.
 
-Untuk mengukur duration berkas saat manifest audio berkembang, gunakan `ffprobe` jika tersedia atau metadata decoder audio lokal. Pastikan file ada dan dapat dibaca browser sebelum manifest diperbarui; catat lisensi/atribusi. Periksa seluruh aset dengan validator sebelum rilis.
+## Game terdahulu
 
-## Pertimbangan produksi
-
-Game adalah fondasi fungsional, namun konten audio dan ilustrasi yang hilang sengaja tidak disamarkan. Rekaman hewan/voice-over, mascot resmi beserta ekspresi, dan ilustrasi objek lokal perlu melalui proses akuisisi atau produksi berlisensi sebelum disebut siap rilis. Uji di telepon/tablet target, terutama ukuran sentuh, pengucapan bahasa Indonesia, volume aman, serta dukungan browser offline.
+Game **Phoebicubi Alphabet Adventure** tetap ada pada `games/alphabet-adventure/`; Feeding Time adalah pengalaman utama pada root. Data audio dan dokumentasi aset hewan dari proyek alfabet dipertahankan.

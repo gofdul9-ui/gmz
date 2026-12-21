@@ -1,60 +1,63 @@
-# Phoebicubi Alphabet Adventure
+# Phoebe Chubby: Feeding Time!
 
-Fondasi modular permainan edukasi huruf A–Z untuk anak usia dini, berbahasa Indonesia. Game menyediakan tiga kegiatan tanpa timer, hukuman, keyboard, atau drag-and-drop: **Belajar Huruf**, **Cari Huruf**, dan **Cari Gambar**. Progres huruf disimpan di `localStorage` pada perangkat pemain.
+Game sandbox satu layar untuk bayi sekitar usia 1 tahun. Begitu halaman dibuka, kolam, ikan, dan Phoebe langsung beranimasi—tanpa menu mulai, instruksi wajib dibaca, skor, level, timer, game over, atau tombol yang harus dipakai anak. Sentuh layar untuk menjatuhkan pelet ikan; usap untuk membuat riak, gelembung, dan menggerakkan ikan.
 
-> **Status aset:** 12 gambar ekspresi Phoebicubi yang diberikan pengguna kini disimpan di `assets/mascot/expressions/` beserta varian WebP teroptimasi yang dipakai game. Lisensi/provenance gambar mengikuti konfirmasi pemilik. Ilustrasi kubus sementara sebelumnya tetap menjadi fallback. Tautan audio MyInstants yang diberikan pengguna tersedia sebagai tombol eksternal; tombol membuka halaman tersebut di tab baru. Audio tidak disematkan sebagai file atau stream dalam game karena tautan yang diberikan adalah halaman, bukan URL berkas audio langsung. Rekaman suara hewan dan voice-over lokal lain belum tersedia.
+PNG ekspresi Phoebe yang disediakan pengguna dipertahankan di repository. Game menggambar versi WebP transparan 512×512 agar lebih ringan. Audio Phoebe memakai URL MP3 yang diminta pengguna sebagai fallback online; file lokal akan dicoba lebih dulu bila tersedia.
 
-## Jalankan game
+## Jalankan
 
-ES Modules dan pemuatan data JSON membutuhkan HTTP lokal. Dari root repository:
+Dari root repository:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Buka `http://localhost:8000/` atau langsung `/games/alphabet-adventure/`. Alternatifnya gunakan ekstensi Live Server pada editor. Game inti serta musik/SFX lokal dapat berjalan offline setelah repository tersedia dan server lokal dijalankan; tombol MyInstants opsional memerlukan internet. Membuka `index.html` langsung sebagai `file://` tidak didukung oleh browser yang membatasi `fetch()` modul.
+Buka `http://localhost:8000/`. Gunakan server HTTP (bukan `file://`) agar ES Modules, gambar, dan audio lokal dapat dimuat. Musik dan efek lokal tetap berfungsi offline setelah repository tersedia. Suara Phoebe dari MP3 remote membutuhkan koneksi internet jika file lokal belum ditambahkan.
 
-## Struktur proyek
+## Struktur utama
 
 ```text
-index.html, home.css                  # katalog/beranda proyek
-README.md
-assets/
-  mascot/
-    expressions/                       # 12 PNG asli dari lampiran pengguna
-    expressions/optimized/*.webp        # varian runtime transparan 512px
-    phoebicubi-placeholder.svg         # fallback bila ekspresi gagal dimuat
-  audio/
-    background-music/*.wav            # empat motif musik lokal buatan proyek
-    sound-effects/{interaction,success,failure,transition}/*.wav
-    animals/                           # belum ada rekaman yang dapat dipakai
-    voice-over/                        # belum ada rekaman yang dapat dipakai
-games/alphabet-adventure/
-  index.html, game.css, game.js, config.js
-  components/                          # alphabet, audio, mascot, navigasi, animasi, progres
-  data/alphabet.json
-  data/audio-manifest.json
-docs/                                   # lisensi, status aset, panduan pengembangan
-scripts/validate-assets.mjs
+index.html                 # Feeding Time langsung dimainkan tanpa menu
+css/style.css              # viewport penuh, tanpa scroll, touch-action
+js/game.js                 # loop, layout portrait, sandbox dan interaksi
+js/fish.js                 # perilaku lapar, mendekat, makan, kenyang
+js/phoebe.js               # ekspresi, kedipan, gerak idle
+js/interaction.js          # Pointer Events tap/swipe
+js/audio.js                # musik loop, efek, suara maskot dan fallback
+js/scene.js                # kolam, tanaman, langit, riak, makanan dan ikan
+assets/mascot/expressions/ # 12 PNG asli lampiran pengguna
+assets/mascot/expressions/optimized/ # WebP runtime
+assets/audio/background-music/ # musik lokal; Feeding Time memakai learning.wav
+assets/audio/effects/      # delapan efek air/ikan lokal
+assets/audio/phoebe/      # lokasi yang diharapkan untuk file MP3 lokal
+
+games/alphabet-adventure/ # game A–Z sebelumnya tetap dipertahankan
 ```
 
-## Menambahkan aset
+Game menggunakan Canvas 2D ringan. Pada layar portrait, scene menyesuaikan tinggi perangkat tanpa scrolling; pada landscape, area permainan tetap berorientasi portrait. DPR canvas dibatasi untuk menjaga pemakaian memori.
 
-- **Ekspresi Phoebicubi:** 12 ekspresi sudah dipetakan di `games/alphabet-adventure/components/mascot.js`; PNG sumber disimpan tanpa perubahan dan game memakai WebP transparan 512×512 agar lebih ringan. Mood permainan memilih senang, bingung, tertawa, dan ekspresi lain. Bila varian tidak dapat dimuat, maskot SVG fallback digunakan.
-- **Musik latar:** tambahkan file lokal yang legal ke `assets/audio/background-music/`, lalu daftarkan nama dan path relatif di `data/audio-manifest.json`. Panggil `audio.playMusic('nama')`. Gunakan loop yang halus dan loudness yang lembut.
-- **Sound effect:** tempatkan file di kategori `assets/audio/sound-effects/` yang sesuai, daftarkan di objek `soundEffects`, lalu panggil `audio.playSFX('nama')`. Audio manager tidak memerlukan perubahan untuk nama SFX baru.
-- **Suara hewan baru:** simpan rekaman asli yang izin penggunaannya jelas di `assets/audio/animals/<id>/<id>.mp3` (atau `.wav`); buat direktori khusus bila belum ada. Tambahkan entri `"<id>": "../../../assets/audio/animals/<id>/<id>.mp3"` ke objek `animals` pada manifest. Field `animal` pada huruf di `data/alphabet.json` memakai ID yang sama. Audio manager mengambil entri manifest, jadi tidak perlu mengubah kodenya. Catat sumber, pemilik, lisensi, durasi, dan atribusi di `docs/AUDIO-MANIFEST.md` serta `docs/ASSET-LICENSES.md`. Jangan daftarkan audio sebelum filenya benar-benar tersedia dan sah.
-- **Voice-over:** masukkan rekaman maskot yang disetujui ke `assets/audio/voice-over/`, daftarkan dalam `voiceOver` dan panggil `audio.playVoice('id')`. `voiceOver` kosong sampai rekaman disediakan.
-- **Huruf:** tambahkan/ubah objek huruf di `data/alphabet.json` (`letter`, `word`, `emoji`, dan opsional `animal`/`sound`). Untuk alfabet Indonesia A–Z, tetap pertahankan 26 huruf dan urutan. Ilustrasi kata saat ini menggunakan emoji sistem, bukan 26 berkas gambar lokal.
+## Interaksi dan perilaku
 
-## Audio dan aset
+- Satu tap pada layar selalu menghasilkan respons. Tap membuat riak dan pelet yang jatuh ke area air terdekat; anak tidak harus membidik dengan presisi.
+- Ikan lapar terdekat berenang ke pelet, membuka mulut, memakannya, lalu memunculkan gelembung dan berenang santai ketika kenyang. Setelah jeda, ikan kembali lapar. Tidak ada kondisi gagal.
+- Swipe membuat riak di sepanjang jalur, gelembung kecil, dan mendorong ikan mengikuti gerakan air.
+- Gerak idle mencakup ikan berenang, gelembung, tanaman yang bergoyang, awan/matahari bergerak, dan Phoebe yang mengambang serta berkedip.
+- `prefers-reduced-motion` mengurangi laju beberapa animasi. Sentuhan pertama membuka audio agar mematuhi kebijakan autoplay browser.
 
-Musik dan efek game yang tersedia tetap berupa berkas WAV lokal; keenam efek dan empat musik adalah **audio sintetis orisinal sederhana**, bukan rekaman hewan atau suara maskot. Game menyediakan tombol **Suara Phoebicubi** yang membuka halaman MyInstants pilihan pengguna di tab baru. Tombol tersebut membutuhkan koneksi internet dan pemutaran terjadi pada halaman MyInstants, bukan melalui AudioManager atau pemutar audio internal game. Belum ada direct URL berkas audio yang diverifikasi, sehingga audio tidak di-hotlink sebagai sumber `<audio>` dan tidak didaftarkan sebagai voice-over. Aset hewan serta voice-over lokal lain tetap belum tersedia. Musik lokal mulai setelah interaksi pertama, mempunyai kontrol volume kanal di AudioManager, dan direndahkan saat voice/hewan prioritas lebih tinggi dimainkan.
+## Audio
 
-Lihat [laporan audio](docs/AUDIO-MANIFEST.md), [lisensi aset](docs/ASSET-LICENSES.md), dan [panduan development](docs/DEVELOPMENT.md). Periksa berkas lokal dengan:
+`js/audio.js` loop musik lokal `assets/audio/background-music/learning.wav` sekitar 25% volume. Delapan SFX lokal dipakai untuk splash, pop, plop, munch, bubbles, ripple, dan bubble pop. Maksimal dua SFX dimainkan bersamaan.
+
+Suara Phoebe yang diminta: `https://www.myinstants.com/media/sounds/phoebechubby.mp3`. Audio Manager mencoba `assets/audio/phoebe/phoebechubby.mp3` terlebih dahulu, lalu memakai URL tersebut bila percobaan lokal gagal. File MP3 belum dapat disimpan di repository pada implementasi ini; karena itu suara maskot membutuhkan internet sampai file legal tersedia secara lokal. Pemanggilan dibatasi cooldown dan pemutaran ikan makan dapat menunggu suara sebelumnya selesai. Bila sumber online gagal, game tetap berjalan tanpa crash.
+
+Jika MP3 lokal telah diperoleh dan izin penyimpanannya dipastikan, letakkan di `assets/audio/phoebe/phoebechubby.mp3`. Lokasi itu otomatis menjadi sumber utama.
+
+## Pemeriksaan aset dan dokumentasi
 
 ```sh
 node scripts/validate-assets.mjs
 ```
 
-Opsi `--strict` memberi exit code gagal jika daftar aset hewan wajib belum lengkap; untuk checkout ini hal tersebut **memang diperkirakan gagal** karena rekaman hewan belum tersedia.
+Validator memeriksa aset WAV, ekspresi PNG/WebP, fallback, serta menandai rekaman Phoebe lokal yang belum tersedia. Lihat [laporan audio](docs/AUDIO-MANIFEST.md), [lisensi/provenance aset](docs/ASSET-LICENSES.md), dan [panduan development](docs/DEVELOPMENT.md).
+
+> Lisensi distribusi PNG ekspresi dan audio MyInstants belum diverifikasi independen; konfirmasikan izin sebelum rilis publik. Rekaman suara hewan yang pernah direncanakan untuk Alphabet Adventure tetap belum tersedia.
