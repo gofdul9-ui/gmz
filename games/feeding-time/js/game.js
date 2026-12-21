@@ -30,6 +30,8 @@ let lastBubbleTrail = 0;
 let lastBubbleSfx = 0;
 let plantSway = 0;
 let moodUntil = 0;
+let snacksDropped = 0;
+let mealsFed = 0;
 
 function resize() {
   const oldLayout = layout;
@@ -114,7 +116,9 @@ function addBubble(x, y, size = 3, life = 2) {
 function addFood(point) {
   const limit = layout.bounds;
   const target = clampToWater(point);
+  snacksDropped += 1;
   const food = {
+    special: snacksDropped % 4 === 0,
     x: Math.max(limit.left, Math.min(limit.right, target.x)),
     y: Math.max(layout.water.cy - layout.water.ry + 12, target.y - 74),
     targetY: Math.max(limit.top + 5, Math.min(limit.bottom, target.y)),
@@ -153,9 +157,12 @@ function onTap(screenX, screenY) {
   const waterPoint = clampToWater(point);
   phoebe.lookAt(waterPoint.x, waterPoint.y, layout);
   addFood(waterPoint);
+  const latestFood = foods[foods.length - 1];
   audio.playSfx("splash");
-  audio.playSfx("pop");
-  phoebe.setMood("curious");
+  audio.playSfx(latestFood?.special ? "happy" : "pop");
+  phoebe.setMood(latestFood?.special ? "surprised" : "curious");
+  if (latestFood?.special)
+    status.textContent = "Camilan bintang spesial! Ikan pasti suka.";
   moodUntil = gameTime + 1.7;
 }
 
@@ -236,9 +243,13 @@ function update(dt) {
   for (const swimmer of fish) {
     const result = swimmer.update(dt, gameTime, layout.bounds);
     if (result === "ate") {
+      const servedFood = foods.find(
+        (food) => food.fish === swimmer && !food.eaten,
+      );
       for (const food of foods) {
         if (food.fish === swimmer) food.eaten = true;
       }
+      mealsFed += 1;
       for (let i = 0; i < 4; i += 1) {
         addBubble(
           swimmer.x + (Math.random() - 0.5) * 24,
@@ -252,9 +263,16 @@ function update(dt) {
       audio.playSfx("munch");
       audio.playSfx("happy");
       audio.playPhoebe({ queue: true });
-      phoebe.setMood("laugh");
-      moodUntil = gameTime + 2.7;
-      status.textContent = "Seekor ikan memakan makanannya.";
+      if (servedFood?.special || mealsFed % 3 === 0) {
+        phoebe.celebrate();
+        fish.forEach((friend) => friend.celebrate());
+        moodUntil = gameTime + 3.8;
+        status.textContent = "Phoebe dan teman-teman ikan merayakan camilan!";
+      } else {
+        phoebe.setMood("laugh");
+        moodUntil = gameTime + 2.7;
+        status.textContent = "Seekor ikan memakan makanannya.";
+      }
     }
   }
 

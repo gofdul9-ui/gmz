@@ -4,6 +4,7 @@ const EXPRESSION_FILES = {
   surprised: "05_terkejut.webp",
   love: "10_jatuh_cinta.webp",
   curious: "07_bingung.webp",
+  angry: "01_marah.webp",
 };
 
 export class Phoebe {
@@ -30,6 +31,7 @@ export class Phoebe {
     this.waveTimer = 7 + Math.random() * 5;
     this.waving = 0;
     this.time = 0;
+    this.ridePose = null;
   }
 
   setMood(mood) {
@@ -44,6 +46,14 @@ export class Phoebe {
   wave() {
     this.waving = 1.25;
     this.waveTimer = 8 + Math.random() * 6;
+  }
+
+  rideAt(x, y, phase) {
+    this.ridePose = { x, y, phase };
+  }
+
+  leaveRide() {
+    this.ridePose = null;
   }
 
   update(dt) {
@@ -69,19 +79,25 @@ export class Phoebe {
     if (!image?.complete || !image.naturalWidth) image = this.fallback;
     if (!image?.complete || !image.naturalWidth) return;
 
-    const { x, y } = layout.phoebe;
-    const bob = Math.sin(now * 1.1) * 2.7;
+    const { x, y } = this.ridePose || layout.phoebe;
+    const bob = this.ridePose
+      ? Math.sin(now * (this.ridePose.phase === "fall" ? 8 : 2.4)) * 3
+      : Math.sin(now * 1.1) * 2.7;
     const wave =
       this.waving > 0 ? Math.sin((1.25 - this.waving) * 12) * 0.035 : 0;
+    const rideTilt = this.ridePose
+      ? Math.sin(now * 2.2) * 0.055 + (this.ridePose.phase === "fall" ? 0.11 : 0)
+      : 0;
     const tilt =
       Math.sin(now * 0.46) * 0.012 +
       this.lookX * 0.022 +
       this.lookY * 0.006 +
-      wave;
+      wave +
+      rideTilt;
     ctx.save();
     ctx.translate(x, y + bob);
     ctx.rotate(tilt);
-    ctx.drawImage(image, -86, -94, 172, 188);
+    ctx.drawImage(image, -110, -122, 220, 244);
     ctx.restore();
   }
 }

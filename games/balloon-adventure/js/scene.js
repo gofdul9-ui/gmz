@@ -172,6 +172,7 @@ export function drawGarden(
   wind,
   butterflies,
   phoebe,
+  rideBalloon = null,
 ) {
   const h = layout.height;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -252,6 +253,7 @@ export function drawGarden(
   butterflies.forEach((bug) => butterfly(ctx, bug, time));
   drawWind(ctx, wind);
   balloons.forEach((balloon) => balloon.draw(ctx, time));
+  rideBalloon?.draw(ctx, time);
   particles.forEach((particle) => drawParticle(ctx, particle));
   phoebe.draw(ctx, time, layout);
 }

@@ -36,13 +36,16 @@ let lastWindSound = 0;
 let lastGroupVoice = 0;
 let lastBumpSound = 0;
 let lastMovedCount = 0;
+let poppedCount = 0;
+let lastRideAt = -Infinity;
+let rideAnimation = null;
 
 function makeLayout(worldHeight) {
   return {
     width: 432,
     height: worldHeight,
     bounds: { left: 20, right: 412, top: 68, bottom: worldHeight - 225 },
-    phoebe: { x: 88, y: worldHeight - 112 },
+    phoebe: { x: 112, y: worldHeight - 137 },
   };
 }
 
@@ -170,6 +173,112 @@ function popEffects(balloon) {
       : `Balon ${balloon.kind} berkilau.`;
 }
 
+function startPhoebeRide() {
+  if (rideAnimation || time - lastRideAt < 24) return false;
+  lastRideAt = time;
+  rideAnimation = {
+    elapsed: 0,
+    baseX: layout.phoebe.x,
+    baseY: layout.phoebe.y,
+    x: layout.phoebe.x,
+    y: layout.phoebe.y,
+    balloon: new Balloon(
+      `phoebe-ride-${nextId++}`,
+      layout.phoebe.x,
+      layout.phoebe.y - 190,
+      "rainbow",
+    ),
+    detached: false,
+    impact: false,
+  };
+  rideAnimation.balloon.radius = 39;
+  rideAnimation.balloon.spawnScale = 1;
+  rideAnimation.balloon.lift = 0;
+  rideAnimation.balloon.vx = 0;
+  rideAnimation.balloon.vy = 0;
+  phoebe.setMood("surprised");
+  audio.playSfx("appear");
+  audio.playSfx("wind");
+  audio.playPhoebe();
+  screenStatus.textContent = "Phoebe menangkap pita dan terbang bersama balon!";
+  moodUntil = time + 5.3;
+  return true;
+}
+
+function updatePhoebeRide(dt) {
+  if (!rideAnimation) return;
+  const ride = rideAnimation;
+  ride.elapsed += dt;
+  const t = ride.elapsed;
+  let lift = 0;
+  let phase = "lift";
+  let sway = Math.sin(time * 2.8) * 9;
+
+  if (t < 2.2) {
+    const progress = t / 2.2;
+    lift = 215 * (1 - (1 - progress) ** 2);
+  } else if (t < 3.4) {
+    phase = "float";
+    lift = 215 + Math.sin((t - 2.2) * 2.7) * 8;
+  } else if (t < 4.25) {
+    phase = "fall";
+    const progress = (t - 3.4) / 0.85;
+    lift = 215 * (1 - progress * progress);
+    sway = Math.sin(time * 9) * 16;
+    if (!ride.detached) {
+      ride.detached = true;
+      ride.balloon.pop();
+      audio.playSfx("pop");
+      audio.playSfx("whoosh");
+    }
+  } else {
+    phase = ride.impact ? "angry" : "impact";
+    lift = 0;
+    sway = Math.sin(time * 21) * (ride.impact ? 2 : 7);
+    if (!ride.impact) {
+      ride.impact = true;
+      phoebe.setMood("angry");
+      audio.playSfx("boing");
+      for (let i = 0; i < 15; i += 1) {
+        const angle = (Math.PI * 2 * i) / 15;
+        addParticle(
+          ride.baseX,
+          ride.baseY + 58,
+          i % 3 ? "star" : "bubble",
+          i % 2 ? "#ffe7a1" : "#c6dfff",
+          4 + Math.random() * 5,
+          Math.cos(angle) * (18 + Math.random() * 22),
+          -16 - Math.random() * 26,
+          0.75 + Math.random() * 0.35,
+        );
+      }
+      screenStatus.textContent = "Phoebe mendarat di awan empuk, lalu tertawa lagi!";
+    }
+    if (t > 5.05) {
+      phoebe.setMood("laugh");
+      phoebe.wave();
+      phoebe.leaveRide();
+      rideAnimation = null;
+      moodUntil = time + 1.5;
+      return;
+    }
+  }
+
+  ride.x = ride.baseX + sway;
+  ride.y = ride.baseY - lift;
+  if (ride.balloon) {
+    ride.balloon.age += dt;
+    ride.balloon.phase += dt * 1.4;
+    ride.balloon.x = ride.x;
+    ride.balloon.y = ride.y - 190 - (phase === "fall" ? (t - 3.4) * 58 : 0);
+    if (ride.balloon.popped) {
+      ride.balloon.popAge += dt;
+      if (ride.balloon.popAge > 0.34) ride.balloon = null;
+    }
+  }
+  phoebe.rideAt(ride.x, ride.y, phase);
+}
+
 function beginAudio() {
   if (started) return;
   started = true;
@@ -194,6 +303,8 @@ function onTap(screenX, screenY) {
 
   if (nearest && nearest.pop()) {
     popEffects(nearest);
+    poppedCount += 1;
+    if (poppedCount % 4 === 0) startPhoebeRide();
     return;
   }
 
@@ -234,9 +345,12 @@ function onSwipe(screenX, screenY, dx, dy) {
     audio.playSfx("wind");
     lastWindSound = now;
   }
-  if (lastMovedCount >= 4 && now - lastGroupVoice > 9500) {
-    audio.playPhoebe();
-    lastGroupVoice = now;
+  if (lastMovedCount >= 4) {
+    startPhoebeRide();
+    if (now - lastGroupVoice > 9500) {
+      audio.playPhoebe();
+      lastGroupVoice = now;
+    }
   }
 }
 
@@ -292,7 +406,9 @@ function update(dt) {
     if (wind[i].age >= wind[i].life) wind.splice(i, 1);
   }
 
-  if (time > moodUntil) {
+  updatePhoebeRide(dt);
+
+  if (!rideAnimation && time > moodUntil) {
     const balloonNearby = balloons.some(
       (balloon) => !balloon.popped && balloon.x < 265,
     );
@@ -308,7 +424,17 @@ function render(now) {
   ctx.save();
   ctx.translate(offsetX, 0);
   ctx.scale(scale, scale);
-  drawGarden(ctx, now, layout, balloons, particles, wind, butterflies, phoebe);
+  drawGarden(
+    ctx,
+    now,
+    layout,
+    balloons,
+    particles,
+    wind,
+    butterflies,
+    phoebe,
+    rideAnimation?.balloon,
+  );
   ctx.restore();
 }
 

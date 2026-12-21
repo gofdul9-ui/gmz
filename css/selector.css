@@ -98,17 +98,11 @@
   color: #8f6bdd;
   font-size: 20px;
 }
-.directory-card--abc .directory-card__icon {
-  background: #f1eaff;
-}
 .directory-card--balloon .directory-card__icon {
   background: #fff0f5;
 }
 .directory-card--feeding .directory-card__icon {
   background: #e9f8ff;
-}
-.directory-card--alphabet .directory-card__icon {
-  background: #fff7df;
 }
 .selector-footer {
   border-top: 1px solid #e0edf3;
@@ -124,7 +118,7 @@
 
 @media (min-width: 980px) {
   .game-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .directory-card {
     min-height: 182px;

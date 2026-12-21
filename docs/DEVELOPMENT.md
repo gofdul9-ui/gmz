@@ -1,29 +1,36 @@
 # Panduan development
 
-## Entrypoints dan game
+## Struktur dan rute
 
-- Root `index.html` menampilkan halaman pemilih; kartu membuka empat game dari path masing-masing dan tombol kembali browser kembali ke pemilih.
-- `games/abc-learning/` berisi pengalaman literacy A–Z; `js/main.js` mengatur lima aktivitas dan Pointer Events.
-- `games/balloon-adventure/` adalah salinan mandiri Balloon Adventure; modul asli/asset root yang dibuat sebelumnya tetap dipertahankan.
-- `games/feeding-time/` dan `games/alphabet-adventure/` tetap terpisah.
+- `index.html` adalah beranda statis dengan tautan hanya ke dua permainan aktif.
+- `games/balloon-adventure/` dan `games/feeding-time/` adalah permainan mandiri dengan entrypoint HTML dan modul JavaScript masing-masing.
+- `js/game-navigation.js` berbagi perilaku tombol kembali/beranda; `css/game-nav.css` mengatur tampilannya.
+- `assets/mascot/expressions/optimized/` menyimpan ekspresi Phoebe WebP yang digunakan kedua game.
 
-## ABC Learning Adventure
+Semua URL aset dan modul menggunakan path relatif, sehingga cocok untuk dibuka di bawah path GitHub Pages `/gmz/`. Pengunjung hanya perlu browser modern; Python/server backend tidak diperlukan. Server statis lokal hanya opsi development. Contoh dengan Node.js: `npx serve .` (atau `python3 -m http.server 8000` bila Python telah tersedia).
 
-- `js/alphabet.js`, `vowels.js`, `phonics.js`, dan `syllables.js`: data/panel vokal, A–Z, bunyi huruf, serta kombinasi B/M/P/K/S.
-- `js/audio.js`: satu antrean guru untuk mencegah voice tumpang-tindih, MP3 musik/SFX lokal, dan fallback Browser Speech API dengan tag `id-ID`.
-- `js/phoebe.js`: ekspresi user-supplied lokal, idle/kedip, dan reaksi.
-- `js/interaction.js`: Pointer Events satu-jari, swipe untuk berpindah aktivitas dan memberi goyangan ringan pada balok.
-- `css/style.css`, `css/animations.css`: viewport mobile, lima panel tanpa scroll, dan balok huruf CSS bergradasi.
-- `data/alphabet.json`: 26 huruf, nama Indonesia dan contoh kata.
+## Balloon Adventure
 
-Audio manager memakai file lokal jika tersedia. Pada checkout ini belum ada audio lokal ujaran Piper (0/82) atau fonem (0/4); untuk teks spoken runtime mencoba Web Speech API dengan bahasa Indonesia, yang kualitas/voice-nya bergantung perangkat. Klip fonem tidak disintesis dari nama huruf. Lirik lagu original dibaca, bukan dinyanyikan, karena belum ada rekaman/mesin singing yang ditinjau.
+- `games/balloon-adventure/js/game.js`: loop animasi Canvas, sentuhan/usapan, balon dan momen Phoebe ikut terbang.
+- `js/phoebe.js`: ekspresi, lambaian, animasi naik/melayang/jatuh dan mendarat.
+- `js/balloon.js`, `js/interaction.js`, `js/scene.js`: objek balon, input ramah sentuhan, dan gambar taman.
+- Phoebe bergabung setelah beberapa balon disentuh atau ketika balon didorong bersama-sama; kemunculan di udara dilanjutkan jatuh yang aman ke taman, ekspresi kesal, lalu tertawa. Tidak ada skor, penalti, atau game-over.
 
-## Membuat dan memvalidasi audio
+## Feeding Time
 
-WAV musik/SFX original dapat dibuat dengan `python3 scripts/generate-abc-music.py` dan `python3 scripts/generate-abc-sfx.py`; WAV sumber dan MP3 runtime sudah disertakan. Piper script tidak mengunduh model: `python3 scripts/generate-abc-tts.py --model <local.onnx> --config <local.json>`. Perlu instalasi Piper/eSpeak NG dan model lokal yang sah. Script menghasilkan WAV ujaran yang belum tervalidasi; dengarkan dan koreksi setiap file sebelum distribusi.
+- `games/feeding-time/js/game.js`: loop kolam, input sentuh, camilan, ikan dan reaksi Phoebe.
+- `js/fish.js`, `js/phoebe.js`, `js/scene.js`: perilaku ikan, animasi ekspresi, dan gambar kolam.
+- Setiap beberapa camilan, satu camilan bintang memantik reaksi kejutan; saat dimakan, Phoebe dan ikan ikut merayakan.
+- Interaksi utama berupa sentuhan pada air; game tidak mensyaratkan keyboard, drag presisi, kuis, skor atau game-over.
 
-Validasi: `node scripts/validate-assets.mjs`; sintaks: `node --check` pada setiap modul. Untuk HTTP smoke test jalankan `python3 -m http.server 8000`, lalu periksa `/`, `/games/abc-learning/index.html`, `/games/balloon-adventure/index.html`, `/games/feeding-time/index.html`, dan `/games/alphabet-adventure/index.html` beserta asetnya.
+## Audio dan lisensi
 
-## Batas lisensi
+Audio musik dan efek yang tersedia adalah file lokal sintetis nonverbal. Audio eksternal Phoebe bersifat best-effort; bisa tidak tersedia, dan hak pemutaran/distribusinya belum diverifikasi. Tidak ada klaim tentang rekaman lokal yang belum diperiksa. Lihat `docs/AUDIO-MANIFEST.md` dan `docs/ASSET-LICENSES.md` untuk inventaris dan batas izin aset.
 
-Detail model/TTS dan SFX di `games/abc-learning/audio-sources/SOURCES.md` serta `LICENSES.md`. Model Piper yang ditautkan pengguna belum diunduh dan lisensinya belum diverifikasi. Aset Phoebe disediakan pengguna; distribusi karakter/audio eksternal membutuhkan izin masing-masing. Musik/SFX dihasilkan lokal tanpa sampling.
+## Pemeriksaan
+
+```sh
+node scripts/validate-assets.mjs
+```
+
+Lalu jalankan `node --check` untuk modul JS dan smoke test HTTP atas `/`, `/games/balloon-adventure/index.html`, `/games/feeding-time/index.html`, serta aset yang dirujuk. Pastikan dua halaman game tetap dapat dimuat langsung, tanpa bergantung pada riwayat halaman sebelumnya.

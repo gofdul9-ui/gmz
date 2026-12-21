@@ -10,7 +10,7 @@ export function createLayout(height) {
       top: water.cy - water.ry + 28,
       bottom: water.cy + water.ry - 26,
     },
-    phoebe: { x: 91, y: height * 0.79 },
+    phoebe: { x: 112, y: height * 0.79 },
   };
 }
 
@@ -284,14 +284,40 @@ export function drawScene(
     ctx.beginPath();
     ctx.ellipse(0, 8, 8, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    const pellet = ctx.createRadialGradient(-3, -4, 1, 1, 1, 9);
-    pellet.addColorStop(0, "#fff1bb");
-    pellet.addColorStop(0.56, "#ffcd72");
-    pellet.addColorStop(1, "#f3a35b");
-    ctx.fillStyle = pellet;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 7.5, 6.5, -0.25, 0, Math.PI * 2);
-    ctx.fill();
+    if (food.special) {
+      ctx.rotate(Math.sin(now * 5 + food.x) * 0.12);
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 17);
+      glow.addColorStop(0, "rgba(255,247,191,.92)");
+      glow.addColorStop(1, "rgba(255,220,130,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffd66f";
+      ctx.beginPath();
+      for (let point = 0; point < 10; point += 1) {
+        const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+        const radius = point % 2 ? 5.5 : 11;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (point === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    } else {
+      const pellet = ctx.createRadialGradient(-3, -4, 1, 1, 1, 9);
+      pellet.addColorStop(0, "#fff1bb");
+      pellet.addColorStop(0.56, "#ffcd72");
+      pellet.addColorStop(1, "#f3a35b");
+      ctx.fillStyle = pellet;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.5, 6.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
   ctx.restore();
